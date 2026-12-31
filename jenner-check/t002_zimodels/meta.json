@@ -1,0 +1,7 @@
+{
+  "bundle": "t002_zimodels",
+  "source_file": "ZImodels.sas",
+  "source_blob_sha": "3f7597d878e21b4ac11aa604ce4a24dad0e888a5",
+  "source_commit": "bdc4c6c9a148fda3e2d133eafc0884eef442bdce",
+  "notes": "Simulated Poisson/NB/zero-inflated data compared across GENMOD Poisson, NB, ZIP and ZINB fits. Script unmodified."
+}

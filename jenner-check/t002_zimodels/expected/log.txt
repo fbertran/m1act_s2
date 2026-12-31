@@ -1,0 +1,2255 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2
+3          data a; /* generate the data */
+4          call streaminit(1234);
+5          do kk=1 to 10000;
+6          x1 = rannor(1234);
+7          x2 = rannor(1234);
+8          x3 = rannor(1234);
+9          theta = 1;
+10         mu = exp(1 + .3*x1 + .3*x2);
+11         parm1 = 1/(1+mu/theta);
+12         yneg = rand('NEGB',parm1,theta);
+13         ypoi = ranpoi(1234,mu);
+14         pzeroorig = cdf('LOGISTIC',x3*2);
+15         if ranuni(1234)>pzeroorig then do;
+16         ynegzim = yneg;
+17         ypoizim = ypoi;
+18         end;
+19         else do;
+20         ynegzim = 0;
+21         ypoizim = 0;
+22         end;
+23         y=ynegzim;
+24         output ;
+25         end ;
+26         run;
+
+NOTE: The data set WORK.A has 1000 observations and 13 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.04 seconds
+      cpu time            0.04 seconds
+      
+
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41         *compare Poisson simulated values with fit from P, NB, ZIP and ZINB.;
+42         proc freq data=a;
+43            table ypoi / out=obs;
+44         run;
+NOTE: There were 100 observations read from the data set WORK.A.
+NOTE: The data set WORK.OBS has 9 observations and 3 variables.
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+45
+46
+47         proc genmod data=a;
+48         model ypoi=x1 x2/dist=poisson;
+49         output out=poisson predicted=pred pzero=pzero;
+50         run;
+NOTE: Algorithm converged.
+NOTE: The scale parameter was held fixed.
+NOTE: The data set WORK.POISSON has 100 observations and 15 variables.
+NOTE: PROC GENMOD iterated until a Newton-Raphson step changed no estimate by 1E-10. SAS 9.4 stops earlier by default
+      (CONVERGE=1E-4). Results can differ from SAS 9.4 in the trailing digits. JNUMERIC=SAS94 uses the documented SAS
+      9.4 method, or the closest reconstruction of it, for the stopping point of the fit; this has not been confirmed
+      against SAS 9.4 output.
+NOTE: PROCEDURE GENMOD used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+51
+52         proc genmod data=a;
+53         model ypoi=x1 x2/dist=negbin;
+54         output out=negbin predicted=pred pzero=pzero;
+55         ods output ParameterEstimates=nbparms;
+56         run;
+NOTE: The negative binomial dispersion parameter was estimated by maximum likelihood.
+WARNING: PROC GENMOD: the GENMOD algorithm did not converge in 50 iterations (MAXITER=50); the reported estimates are based on the last iteration
+WARNING: PROC GENMOD: The negative of the Hessian matrix is not positive definite. The convergence is questionable.
+NOTE: The data set WORK.NEGBIN has 100 observations and 15 variables.
+NOTE: PROC GENMOD iterated until a Newton-Raphson step changed no estimate by 1E-10. SAS 9.4 stops earlier by default
+      (CONVERGE=1E-4). Results can differ from SAS 9.4 in the trailing digits. JNUMERIC=SAS94 uses the documented SAS
+      9.4 method, or the closest reconstruction of it, for the stopping point of the fit; this has not been confirmed
+      against SAS 9.4 output.
+NOTE: The data set WORK.NBPARMS has 4 observations and 9 variables.
+NOTE: PROCEDURE GENMOD used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+57
+58         proc genmod data=a;
+59         model ypoi=x1 x2/dist=zip;
+60         zeromodel x3;
+61         output out=zip predicted=pred pzero=pzero;
+62         run;
+NOTE: Algorithm converged.
+NOTE: The scale parameter was held fixed.
+NOTE: The data set WORK.ZIP has 100 observations and 15 variables.
+NOTE: PROC GENMOD iterated until a Newton-Raphson step changed no estimate by 1E-10. SAS 9.4 stops earlier by default
+      (CONVERGE=1E-4). Results can differ from SAS 9.4 in the trailing digits. JNUMERIC=SAS94 uses the documented SAS
+      9.4 method, or the closest reconstruction of it, for the stopping point of the fit; this has not been confirmed
+      against SAS 9.4 output.
+NOTE: PROCEDURE GENMOD used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+63
+64         proc genmod data=a;
+65         model ypoi=x1 x2/dist=zinb;
+66         zeromodel x3;
+67         output out=zinb predicted=pred pzero=pzero;
+68         ods output ParameterEstimates=zinbparms;
+69         run;
+NOTE: Algorithm converged.
+NOTE: The negative binomial dispersion parameter was estimated by maximum likelihood.
+WARNING: PROC GENMOD: The negative of the Hessian matrix is not positive definite. The convergence is questionable.
+NOTE: The data set WORK.ZINB has 100 observations and 15 variables.
+NOTE: PROC GENMOD iterated until a Newton-Raphson step changed no estimate by 1E-10. SAS 9.4 stops earlier by default
+      (CONVERGE=1E-4). Results can differ from SAS 9.4 in the trailing digits. JNUMERIC=SAS94 uses the documented SAS
+      9.4 method, or the closest reconstruction of it, for the stopping point of the fit; this has not been confirmed
+      against SAS 9.4 output.
+NOTE: The data set WORK.ZINBPARMS has 4 observations and 9 variables.
+NOTE: PROCEDURE GENMOD used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+70
+71
+72
+73
+74
+75         proc means data=a noprint;
+76            var ypoi;
+77            output out=maxcount max=max N=N;
+78         run;
+NOTE: There were 100 observations read from the data set WORK.A.
+NOTE: The data set WORK.MAXCOUNT has 1 observations and 4 variables.
+NOTE: PROCEDURE MEANS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+79
+80         data _null_;
+81           set maxcount;
+82           call symput('N',N);
+83           call symput('max',max);
+84         run;
+NOTE: Numeric values have been converted to character values at the places given by: (Line):(Column).
+      82:19   83:21
+
+NOTE: There were 1 observations read from the data set WORK.MAXCOUNT.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+85
+86         %let max=%sysfunc(strip(&max));
+87
+88
+89
+90         data poisson(drop= i);
+91            set poisson;
+92            lambda=pred;
+93            array ep{0:&max} ep0-ep&max;
+94            array c{0:&max} c0-c&max;
+95            do i = 0 to &max;
+96               if i=0 then ep{i}= pdf('POISSON',i,lambda);
+97               else        ep{i}= pdf('POISSON',i,lambda);
+98               c{i}=ifn(ypoi=i,1,0);
+99            end;
+100        run;
+
+NOTE: There were 100 observations read from the data set WORK.POISSON.
+NOTE: The data set WORK.POISSON has 100 observations and 38 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+101
+102
+103        proc means data=poisson noprint;
+104           var ep0 - ep&max c0-c&max;
+105           output out=ep(drop=_TYPE_ _FREQ_) mean(ep0-ep&max)=ep0-ep&max;
+106           output out=p(drop=_TYPE_ _FREQ_) mean(c0-c&max)=p0-p&max;
+107        run;
+NOTE: There were 100 observations read from the data set WORK.POISSON.
+NOTE: The data set WORK.EP has 1 observations and 11 variables.
+NOTE: The data set WORK.P has 1 observations and 11 variables.
+NOTE: PROCEDURE MEANS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+108
+109
+110        proc transpose data=ep out=ep(rename=(col1=poisson) drop=_NAME_);
+111        run;
+NOTE: The data set WORK.EP has 11 observations and 1 variables.
+NOTE: PROCEDURE TRANSPOSE used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+112
+113        proc transpose data=p out=p(rename=(col1=p) drop=_NAME_);
+114        run;
+NOTE: The data set WORK.P has 11 observations and 1 variables.
+NOTE: PROCEDURE TRANSPOSE used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+115
+116
+117        data poissonprob;
+118           merge ep p;
+119           poissondiff=p-poisson;
+120           ypoi=_N_ -1;
+121           label poisson='Poisson Probabilities'
+122                 p='Relative Frequencies'
+123                 poissondiff='Observed minus Predicted';
+124        run;
+
+NOTE: There were 11 observations read from the data set WORK.EP.
+NOTE: There were 11 observations read from the data set WORK.P.
+NOTE: The data set WORK.POISSONPROB has 11 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+125
+126
+127
+128
+129
+130
+131
+132        data zip(drop= i);
+133           set zip;
+134           lambda=pred/(1-pzero);
+135           array ep{0:&max} ep0-ep&max;
+136           array c{0:&max} c0-c&max;
+137           do i = 0 to &max;
+138              if i=0 then ep{i}= pzero + (1-pzero)*pdf('POISSON',i,lambda);
+139              else        ep{i}=         (1-pzero)*pdf('POISSON',i,lambda);
+140              c{i}=ifn(ypoi=i,1,0);
+141           end;
+142        run;
+
+NOTE: There were 100 observations read from the data set WORK.ZIP.
+NOTE: The data set WORK.ZIP has 100 observations and 38 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+143
+144
+145        proc means data=zip noprint;
+146           var ep0 - ep&max c0-c&max;
+147           output out=ep(drop=_TYPE_ _FREQ_) mean(ep0-ep&max)=ep0-ep&max;
+148           output out=p(drop=_TYPE_ _FREQ_) mean(c0-c&max)=p0-p&max;
+149        run;
+NOTE: There were 100 observations read from the data set WORK.ZIP.
+NOTE: The data set WORK.EP has 1 observations and 11 variables.
+NOTE: The data set WORK.P has 1 observations and 11 variables.
+NOTE: PROCEDURE MEANS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+150
+151
+152        proc transpose data=ep out=ep(rename=(col1=zip) drop=_NAME_);
+153        run;
+NOTE: The data set WORK.EP has 11 observations and 1 variables.
+NOTE: PROCEDURE TRANSPOSE used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+154
+155        proc transpose data=p out=p(rename=(col1=p) drop=_NAME_);
+156        run;
+NOTE: The data set WORK.P has 11 observations and 1 variables.
+NOTE: PROCEDURE TRANSPOSE used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+157
+158
+159        data zipprob;
+160           merge ep p;
+161           zipdiff=p-zip;
+162           ypoi=_N_ -1;
+163           label zip='ZIPoisson Probabilities'
+164                 p='Relative Frequencies'
+165                 zipdiff='Observed minus Predicted';
+166        run;
+
+NOTE: There were 11 observations read from the data set WORK.EP.
+NOTE: There were 11 observations read from the data set WORK.P.
+NOTE: The data set WORK.ZIPPROB has 11 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+167
+168
+169
+170        data nbparms;
+171           set nbparms(where=(Parameter="Dispersion"));
+172           keep estimate;
+173           call symput('knb',estimate);
+174        run;
+NOTE: Numeric values have been converted to character values at the places given by: (Line):(Column).
+      173:22
+
+NOTE: There were 1 observations read from the data set WORK.NBPARMS.
+      WHERE Parameter='Dispersion';
+NOTE: The data set WORK.NBPARMS has 1 observations and 1 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+175
+176        data negbin(drop= i);
+177           set negbin;
+178           lambda=pred;
+179           knb=&knb;
+180           array ep{0:&max} ep0-ep&max;
+181           array c{0:&max} c0-c&max;
+182           do i = 0 to &max;
+183              if i=0 then ep{i}=         pdf('NEGBINOMIAL',i,(1/(1+knb*lambda)),(1/knb));
+184              else        ep{i}=         pdf('NEGBINOMIAL',i,(1/(1+knb*lambda)),(1/knb));
+185              c{i}=ifn(ypoi=i,1,0);
+186           end;
+187        run;
+
+NOTE: There were 100 observations read from the data set WORK.NEGBIN.
+NOTE: The data set WORK.NEGBIN has 100 observations and 39 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+188
+189
+190        proc means data=negbin noprint;
+191           var ep0 - ep&max c0-c&max;
+192           output out=ep(drop=_TYPE_ _FREQ_) mean(ep0-ep&max)=ep0-ep&max;
+193           output out=p(drop=_TYPE_ _FREQ_) mean(c0-c&max)=p0-p&max;
+194        run;
+NOTE: There were 100 observations read from the data set WORK.NEGBIN.
+NOTE: The data set WORK.EP has 1 observations and 11 variables.
+NOTE: The data set WORK.P has 1 observations and 11 variables.
+NOTE: PROCEDURE MEANS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+195
+196
+197        proc transpose data=ep out=ep(rename=(col1=nb) drop=_NAME_);
+198        run;
+NOTE: The data set WORK.EP has 11 observations and 1 variables.
+NOTE: PROCEDURE TRANSPOSE used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+199
+200        proc transpose data=p out=p(rename=(col1=p) drop=_NAME_);
+201        run;
+NOTE: The data set WORK.P has 11 observations and 1 variables.
+NOTE: PROCEDURE TRANSPOSE used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+202
+203
+204        data negbinprob;
+205           merge ep p;
+206           nbdiff=p-nb;
+207           ypoi=_N_ -1;
+208           label nb='NB Probabilities'
+209                 p='Relative Frequencies'
+210                 nbdiff='Observed minus Predicted';
+211        run;
+
+NOTE: There were 11 observations read from the data set WORK.EP.
+NOTE: There were 11 observations read from the data set WORK.P.
+NOTE: The data set WORK.NEGBINPROB has 11 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+212
+213
+214
+215
+216
+217
+218
+219
+220
+221
+222        data zinbparms;
+223           set zinbparms(where=(Parameter="Dispersion"));
+224           keep estimate;
+225           call symput('k',estimate);
+226        run;
+NOTE: Numeric values have been converted to character values at the places given by: (Line):(Column).
+      225:20
+
+NOTE: There were 1 observations read from the data set WORK.ZINBPARMS.
+      WHERE Parameter='Dispersion';
+NOTE: The data set WORK.ZINBPARMS has 1 observations and 1 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+227
+228        data zinb(drop= i);
+229           set zinb;
+230           lambda=pred/(1-pzero);
+231           k=&k;
+232           array ep{0:&max} ep0-ep&max;
+233           array c{0:&max} c0-c&max;
+234           do i = 0 to &max;
+235              if i=0 then ep{i}= pzero + (1-pzero)*pdf('NEGBINOMIAL',i,(1/(1+k*lambda)),(1/k));
+236              else        ep{i}=         (1-pzero)*pdf('NEGBINOMIAL',i,(1/(1+k*lambda)),(1/k));
+237              c{i}=ifn(ypoi=i,1,0);
+238           end;
+239        run;
+
+NOTE: There were 100 observations read from the data set WORK.ZINB.
+NOTE: The data set WORK.ZINB has 100 observations and 39 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+240
+241
+242        proc means data=zinb noprint;
+243           var ep0 - ep&max c0-c&max;
+244           output out=ep(drop=_TYPE_ _FREQ_) mean(ep0-ep&max)=ep0-ep&max;
+245           output out=p(drop=_TYPE_ _FREQ_) mean(c0-c&max)=p0-p&max;
+246        run;
+NOTE: There were 100 observations read from the data set WORK.ZINB.
+NOTE: The data set WORK.EP has 1 observations and 11 variables.
+NOTE: The data set WORK.P has 1 observations and 11 variables.
+NOTE: PROCEDURE MEANS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+247
+248
+249        proc transpose data=ep out=ep(rename=(col1=zinb) drop=_NAME_);
+250        run;
+NOTE: The data set WORK.EP has 11 observations and 1 variables.
+NOTE: PROCEDURE TRANSPOSE used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+251
+252        proc transpose data=p out=p(rename=(col1=p) drop=_NAME_);
+253        run;
+NOTE: The data set WORK.P has 11 observations and 1 variables.
+NOTE: PROCEDURE TRANSPOSE used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+254
+255
+256        data zinbprob;
+257           merge ep p;
+258           zinbdiff=p-zinb;
+259           ypoi=_N_ -1;
+260           label zinb='ZINB Probabilities'
+261                 p='Relative Frequencies'
+262                 zinbdiff='Observed minus Predicted';
+263        run;
+
+NOTE: There were 11 observations read from the data set WORK.EP.
+NOTE: There were 11 observations read from the data set WORK.P.
+NOTE: The data set WORK.ZINBPROB has 11 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+264
+265
+266        data compare;
+267           merge poissonprob zipprob negbinprob zinbprob;
+268           by ypoi;
+269        run;
+
+NOTE: There were 11 observations read from the data set WORK.POISSONPROB.
+NOTE: There were 11 observations read from the data set WORK.ZIPPROB.
+NOTE: There were 11 observations read from the data set WORK.NEGBINPROB.
+NOTE: There were 11 observations read from the data set WORK.ZINBPROB.
+NOTE: The data set WORK.COMPARE has 11 observations and 10 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.02 seconds
+      
+
+270
+271
+272        proc sgplot;
+273           yaxis label='Probability';
+274           xaxis label='Simulated ypoi Value';
+275           series y=p  x=ypoi / name='obs' legendlabel='Observed'
+276              lineattrs=(color=black thickness=4px);
+277           series y=poisson x=ypoi / name='poi' legendlabel='Poisson'
+278              lineattrs=(color=blue);
+279           series y=nb x=ypoi/ name='nb' legendlabel='Negative Binomial'
+280              lineattrs=(color=red);
+281           series y=zip x=ypoi/ name='zip' legendlabel='ZIP'
+282              lineattrs=(color=blue pattern=2);
+283           series y=zinb x=ypoi/ name='zinb' legendlabel='ZINB'
+284              lineattrs=(color=red pattern=2);
+285           discretelegend 'poi' 'zip' 'nb' 'zinb' 'obs' / title='Models:'
+286              location=inside position=ne across=2 down=3;
+287        run;
+NOTE: Listing image output written to ./ods_output/sgplot.svg.
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.04 seconds
+      cpu time            0.04 seconds
+      
+
+288
+289
+290
+291        proc sgplot;
+292           yaxis label='Probability differences';
+293           xaxis label='Simulated ypoi Value';
+294           series y=poissondiff x=ypoi / name='poi' legendlabel='Poisson'
+295              lineattrs=(color=blue);
+296           series y=nbdiff x=ypoi/ name='nb' legendlabel='Negative Binomial'
+297              lineattrs=(color=red);
+298           series y=zipdiff x=ypoi/ name='zip' legendlabel='ZIP'
+299              lineattrs=(color=blue pattern=2);
+300           series y=zinbdiff x=ypoi/ name='zinb' legendlabel='ZINB'
+301              lineattrs=(color=red pattern=2);
+302           discretelegend 'poi' 'zip' 'nb' 'zinb' 'obs' / title='Models:'
+303              location=inside position=ne across=2 down=3;
+304        run;
+NOTE: Listing image output written to ./ods_output/sgplot1.svg.
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.03 seconds
+      cpu time            0.03 seconds
+      
+
+305
+306
+307
+308
+309
+310
+311
+312
+313
+314
+315
+316
+317
+318
+319
+320
+321        *compare ZIPoisson simulated values with fit from P, NB, ZIP and ZINB.;
+322        proc freq data=a;
+323           table ypoizim / out=obs;
+324        run;
+NOTE: There were 100 observations read from the data set WORK.A.
+NOTE: The data set WORK.OBS has 9 observations and 3 variables.
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+325
+326
+327        proc genmod data=a;
+328        model ypoizim=x1 x2/dist=poisson;
+329        output out=poisson predicted=pred pzero=pzero;
+330        run;
+NOTE: Algorithm converged.
+NOTE: The scale parameter was held fixed.
+NOTE: The data set WORK.POISSON has 100 observations and 15 variables.
+NOTE: PROC GENMOD iterated until a Newton-Raphson step changed no estimate by 1E-10. SAS 9.4 stops earlier by default
+      (CONVERGE=1E-4). Results can differ from SAS 9.4 in the trailing digits. JNUMERIC=SAS94 uses the documented SAS
+      9.4 method, or the closest reconstruction of it, for the stopping point of the fit; this has not been confirmed
+      against SAS 9.4 output.
+NOTE: PROCEDURE GENMOD used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+331
+332        proc genmod data=a;
+333        model ypoizim=x1 x2/dist=negbin;
+334        output out=negbin predicted=pred pzero=pzero;
+335        ods output ParameterEstimates=nbparms;
+336        run;
+NOTE: Algorithm converged.
+NOTE: The negative binomial dispersion parameter was estimated by maximum likelihood.
+NOTE: The data set WORK.NEGBIN has 100 observations and 15 variables.
+NOTE: PROC GENMOD iterated until a Newton-Raphson step changed no estimate by 1E-10. SAS 9.4 stops earlier by default
+      (CONVERGE=1E-4). Results can differ from SAS 9.4 in the trailing digits. JNUMERIC=SAS94 uses the documented SAS
+      9.4 method, or the closest reconstruction of it, for the stopping point of the fit; this has not been confirmed
+      against SAS 9.4 output.
+NOTE: The data set WORK.NBPARMS has 4 observations and 9 variables.
+NOTE: PROCEDURE GENMOD used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+337
+338        proc genmod data=a;
+339        model ypoizim=x1 x2/dist=zip;
+340        zeromodel x3;
+341        output out=zip predicted=pred pzero=pzero;
+342        run;
+NOTE: Algorithm converged.
+NOTE: The scale parameter was held fixed.
+NOTE: The data set WORK.ZIP has 100 observations and 15 variables.
+NOTE: PROC GENMOD iterated until a Newton-Raphson step changed no estimate by 1E-10. SAS 9.4 stops earlier by default
+      (CONVERGE=1E-4). Results can differ from SAS 9.4 in the trailing digits. JNUMERIC=SAS94 uses the documented SAS
+      9.4 method, or the closest reconstruction of it, for the stopping point of the fit; this has not been confirmed
+      against SAS 9.4 output.
+NOTE: PROCEDURE GENMOD used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+343
+344        proc genmod data=a;
+345        model ypoizim=x1 x2/dist=zinb;
+346        zeromodel x3;
+347        output out=zinb predicted=pred pzero=pzero;
+348        ods output ParameterEstimates=zinbparms;
+349        run;
+NOTE: Algorithm converged.
+NOTE: The negative binomial dispersion parameter was estimated by maximum likelihood.
+WARNING: PROC GENMOD: The negative of the Hessian matrix is not positive definite. The convergence is questionable.
+NOTE: The data set WORK.ZINB has 100 observations and 15 variables.
+NOTE: PROC GENMOD iterated until a Newton-Raphson step changed no estimate by 1E-10. SAS 9.4 stops earlier by default
+      (CONVERGE=1E-4). Results can differ from SAS 9.4 in the trailing digits. JNUMERIC=SAS94 uses the documented SAS
+      9.4 method, or the closest reconstruction of it, for the stopping point of the fit; this has not been confirmed
+      against SAS 9.4 output.
+NOTE: The data set WORK.ZINBPARMS has 4 observations and 9 variables.
+NOTE: PROCEDURE GENMOD used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+350
+351
+352
+353
+354
+355        proc means data=a noprint;
+356           var ypoizim;
+357           output out=maxcount max=max N=N;
+358        run;
+NOTE: There were 100 observations read from the data set WORK.A.
+NOTE: The data set WORK.MAXCOUNT has 1 observations and 4 variables.
+NOTE: PROCEDURE MEANS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+359
+360        data _null_;
+361          set maxcount;
+362          call symput('N',N);
+363          call symput('max',max);
+364        run;
+NOTE: Numeric values have been converted to character values at the places given by: (Line):(Column).
+      362:19   363:21
+
+NOTE: There were 1 observations read from the data set WORK.MAXCOUNT.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+365
+366        %let max=%sysfunc(strip(&max));
+367
+368
+369
+370        data poisson(drop= i);
+371           set poisson;
+372           lambda=pred;
+373           array ep{0:&max} ep0-ep&max;
+374           array c{0:&max} c0-c&max;
+375           do i = 0 to &max;
+376              if i=0 then ep{i}= pdf('POISSON',i,lambda);
+377              else        ep{i}= pdf('POISSON',i,lambda);
+378              c{i}=ifn(ypoizim=i,1,0);
+379           end;
+380        run;
+
+NOTE: There were 100 observations read from the data set WORK.POISSON.
+NOTE: The data set WORK.POISSON has 100 observations and 38 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+381
+382
+383        proc means data=poisson noprint;
+384           var ep0 - ep&max c0-c&max;
+385           output out=ep(drop=_TYPE_ _FREQ_) mean(ep0-ep&max)=ep0-ep&max;
+386           output out=p(drop=_TYPE_ _FREQ_) mean(c0-c&max)=p0-p&max;
+387        run;
+NOTE: There were 100 observations read from the data set WORK.POISSON.
+NOTE: The data set WORK.EP has 1 observations and 11 variables.
+NOTE: The data set WORK.P has 1 observations and 11 variables.
+NOTE: PROCEDURE MEANS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+388
+389
+390        proc transpose data=ep out=ep(rename=(col1=poisson) drop=_NAME_);
+391        run;
+NOTE: The data set WORK.EP has 11 observations and 1 variables.
+NOTE: PROCEDURE TRANSPOSE used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+392
+393        proc transpose data=p out=p(rename=(col1=p) drop=_NAME_);
+394        run;
+NOTE: The data set WORK.P has 11 observations and 1 variables.
+NOTE: PROCEDURE TRANSPOSE used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+395
+396
+397        data poissonprob;
+398           merge ep p;
+399           poissondiff=p-poisson;
+400           ypoizim=_N_ -1;
+401           label poisson='ZIPoisson Probabilities'
+402                 p='Relative Frequencies'
+403                 poissondiff='Observed minus Predicted';
+404        run;
+
+NOTE: There were 11 observations read from the data set WORK.EP.
+NOTE: There were 11 observations read from the data set WORK.P.
+NOTE: The data set WORK.POISSONPROB has 11 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+405
+406
+407
+408
+409
+410
+411
+412        data zip(drop= i);
+413           set zip;
+414           lambda=pred/(1-pzero);
+415           array ep{0:&max} ep0-ep&max;
+416           array c{0:&max} c0-c&max;
+417           do i = 0 to &max;
+418              if i=0 then ep{i}= pzero + (1-pzero)*pdf('POISSON',i,lambda);
+419              else        ep{i}=         (1-pzero)*pdf('POISSON',i,lambda);
+420              c{i}=ifn(ypoizim=i,1,0);
+421           end;
+422        run;
+
+NOTE: There were 100 observations read from the data set WORK.ZIP.
+NOTE: The data set WORK.ZIP has 100 observations and 38 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+423
+424
+425        proc means data=zip noprint;
+426           var ep0 - ep&max c0-c&max;
+427           output out=ep(drop=_TYPE_ _FREQ_) mean(ep0-ep&max)=ep0-ep&max;
+428           output out=p(drop=_TYPE_ _FREQ_) mean(c0-c&max)=p0-p&max;
+429        run;
+NOTE: There were 100 observations read from the data set WORK.ZIP.
+NOTE: The data set WORK.EP has 1 observations and 11 variables.
+NOTE: The data set WORK.P has 1 observations and 11 variables.
+NOTE: PROCEDURE MEANS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+430
+431
+432        proc transpose data=ep out=ep(rename=(col1=zip) drop=_NAME_);
+433        run;
+NOTE: The data set WORK.EP has 11 observations and 1 variables.
+NOTE: PROCEDURE TRANSPOSE used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+434
+435        proc transpose data=p out=p(rename=(col1=p) drop=_NAME_);
+436        run;
+NOTE: The data set WORK.P has 11 observations and 1 variables.
+NOTE: PROCEDURE TRANSPOSE used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+437
+438
+439        data zipprob;
+440           merge ep p;
+441           zipdiff=p-zip;
+442           ypoizim=_N_ -1;
+443           label zip='Poisson Probabilities'
+444                 p='Relative Frequencies'
+445                 zipdiff='Observed minus Predicted';
+446        run;
+
+NOTE: There were 11 observations read from the data set WORK.EP.
+NOTE: There were 11 observations read from the data set WORK.P.
+NOTE: The data set WORK.ZIPPROB has 11 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+447
+448
+449
+450        data nbparms;
+451           set nbparms(where=(Parameter="Dispersion"));
+452           keep estimate;
+453           call symput('knb',estimate);
+454        run;
+NOTE: Numeric values have been converted to character values at the places given by: (Line):(Column).
+      453:22
+
+NOTE: There were 1 observations read from the data set WORK.NBPARMS.
+      WHERE Parameter='Dispersion';
+NOTE: The data set WORK.NBPARMS has 1 observations and 1 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+455
+456        data negbin(drop= i);
+457           set negbin;
+458           lambda=pred;
+459           knb=&knb;
+460           array ep{0:&max} ep0-ep&max;
+461           array c{0:&max} c0-c&max;
+462           do i = 0 to &max;
+463              if i=0 then ep{i}=         pdf('NEGBINOMIAL',i,(1/(1+knb*lambda)),(1/knb));
+464              else        ep{i}=         pdf('NEGBINOMIAL',i,(1/(1+knb*lambda)),(1/knb));
+465              c{i}=ifn(ypoizim=i,1,0);
+466           end;
+467        run;
+
+NOTE: There were 100 observations read from the data set WORK.NEGBIN.
+NOTE: The data set WORK.NEGBIN has 100 observations and 39 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+468
+469
+470        proc means data=negbin noprint;
+471           var ep0 - ep&max c0-c&max;
+472           output out=ep(drop=_TYPE_ _FREQ_) mean(ep0-ep&max)=ep0-ep&max;
+473           output out=p(drop=_TYPE_ _FREQ_) mean(c0-c&max)=p0-p&max;
+474        run;
+NOTE: There were 100 observations read from the data set WORK.NEGBIN.
+NOTE: The data set WORK.EP has 1 observations and 11 variables.
+NOTE: The data set WORK.P has 1 observations and 11 variables.
+NOTE: PROCEDURE MEANS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+475
+476
+477        proc transpose data=ep out=ep(rename=(col1=nb) drop=_NAME_);
+478        run;
+NOTE: The data set WORK.EP has 11 observations and 1 variables.
+NOTE: PROCEDURE TRANSPOSE used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+479
+480        proc transpose data=p out=p(rename=(col1=p) drop=_NAME_);
+481        run;
+NOTE: The data set WORK.P has 11 observations and 1 variables.
+NOTE: PROCEDURE TRANSPOSE used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+482
+483
+484        data negbinprob;
+485           merge ep p;
+486           nbdiff=p-nb;
+487           ypoizim=_N_ -1;
+488           label nb='NB Probabilities'
+489                 p='Relative Frequencies'
+490                 nbdiff='Observed minus Predicted';
+491        run;
+
+NOTE: There were 11 observations read from the data set WORK.EP.
+NOTE: There were 11 observations read from the data set WORK.P.
+NOTE: The data set WORK.NEGBINPROB has 11 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+492
+493
+494
+495
+496
+497
+498
+499
+500
+501
+502        data zinbparms;
+503           set zinbparms(where=(Parameter="Dispersion"));
+504           keep estimate;
+505           call symput('k',estimate);
+506        run;
+NOTE: Numeric values have been converted to character values at the places given by: (Line):(Column).
+      505:20
+
+NOTE: There were 1 observations read from the data set WORK.ZINBPARMS.
+      WHERE Parameter='Dispersion';
+NOTE: The data set WORK.ZINBPARMS has 1 observations and 1 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+507
+508        data zinb(drop= i);
+509           set zinb;
+510           lambda=pred/(1-pzero);
+511           k=&k;
+512           array ep{0:&max} ep0-ep&max;
+513           array c{0:&max} c0-c&max;
+514           do i = 0 to &max;
+515              if i=0 then ep{i}= pzero + (1-pzero)*pdf('NEGBINOMIAL',i,(1/(1+k*lambda)),(1/k));
+516              else        ep{i}=         (1-pzero)*pdf('NEGBINOMIAL',i,(1/(1+k*lambda)),(1/k));
+517              c{i}=ifn(ypoizim=i,1,0);
+518           end;
+519        run;
+
+NOTE: There were 100 observations read from the data set WORK.ZINB.
+NOTE: The data set WORK.ZINB has 100 observations and 39 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+520
+521
+522        proc means data=zinb noprint;
+523           var ep0 - ep&max c0-c&max;
+524           output out=ep(drop=_TYPE_ _FREQ_) mean(ep0-ep&max)=ep0-ep&max;
+525           output out=p(drop=_TYPE_ _FREQ_) mean(c0-c&max)=p0-p&max;
+526        run;
+NOTE: There were 100 observations read from the data set WORK.ZINB.
+NOTE: The data set WORK.EP has 1 observations and 11 variables.
+NOTE: The data set WORK.P has 1 observations and 11 variables.
+NOTE: PROCEDURE MEANS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+527
+528
+529        proc transpose data=ep out=ep(rename=(col1=zinb) drop=_NAME_);
+530        run;
+NOTE: The data set WORK.EP has 11 observations and 1 variables.
+NOTE: PROCEDURE TRANSPOSE used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+531
+532        proc transpose data=p out=p(rename=(col1=p) drop=_NAME_);
+533        run;
+NOTE: The data set WORK.P has 11 observations and 1 variables.
+NOTE: PROCEDURE TRANSPOSE used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+534
+535
+536        data zinbprob;
+537           merge ep p;
+538           zinbdiff=p-zinb;
+539           ypoizim=_N_ -1;
+540           label zinb='ZINB Probabilities'
+541                 p='Relative Frequencies'
+542                 zinbdiff='Observed minus Predicted';
+543        run;
+
+NOTE: There were 11 observations read from the data set WORK.EP.
+NOTE: There were 11 observations read from the data set WORK.P.
+NOTE: The data set WORK.ZINBPROB has 11 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+544
+545
+546        data compare;
+547           merge poissonprob zipprob negbinprob zinbprob;
+548           by ypoizim;
+549        run;
+
+NOTE: There were 11 observations read from the data set WORK.POISSONPROB.
+NOTE: There were 11 observations read from the data set WORK.ZIPPROB.
+NOTE: There were 11 observations read from the data set WORK.NEGBINPROB.
+NOTE: There were 11 observations read from the data set WORK.ZINBPROB.
+NOTE: The data set WORK.COMPARE has 11 observations and 10 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.02 seconds
+      
+
+550
+551
+552        proc sgplot;
+553           yaxis label='Probability';
+554           xaxis label='Simulated ypoizim Value';
+555           series y=p  x=ypoizim / name='obs' legendlabel='Observed'
+556              lineattrs=(color=black thickness=4px);
+557           series y=poisson x=ypoizim / name='poi' legendlabel='Poisson'
+558              lineattrs=(color=blue);
+559           series y=nb x=ypoizim/ name='nb' legendlabel='Negative Binomial'
+560              lineattrs=(color=red);
+561           series y=zip x=ypoizim/ name='zip' legendlabel='ZIP'
+562              lineattrs=(color=blue pattern=2);
+563           series y=zinb x=ypoizim/ name='zinb' legendlabel='ZINB'
+564              lineattrs=(color=red pattern=2);
+565           discretelegend 'poi' 'zip' 'nb' 'zinb' 'obs' / title='Models:'
+566              location=inside position=ne across=2 down=3;
+567        run;
+NOTE: Listing image output written to ./ods_output/sgplot2.svg.
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.04 seconds
+      cpu time            0.04 seconds
+      
+
+568
+569
+570
+571        proc sgplot;
+572           yaxis label='Probability differences';
+573           xaxis label='Simulated ypoizim Value';
+574           series y=poissondiff x=ypoizim / name='poi' legendlabel='Poisson'
+575              lineattrs=(color=blue);
+576           series y=nbdiff x=ypoizim/ name='nb' legendlabel='Negative Binomial'
+577              lineattrs=(color=red);
+578           series y=zipdiff x=ypoizim/ name='zip' legendlabel='ZIP'
+579              lineattrs=(color=blue pattern=2);
+580           series y=zinbdiff x=ypoizim/ name='zinb' legendlabel='ZINB'
+581              lineattrs=(color=red pattern=2);
+582           discretelegend 'poi' 'zip' 'nb' 'zinb' 'obs' / title='Models:'
+583              location=inside position=ne across=2 down=3;
+584        run;
+NOTE: Listing image output written to ./ods_output/sgplot3.svg.
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.04 seconds
+      cpu time            0.04 seconds
+      
+
+585
+586
+587
+588
+589
+590
+591
+592
+593
+594
+595
+596
+597
+598
+599
+600
+601
+602
+603
+604
+605
+606
+607
+608
+609
+610
+611
+612
+613
+614
+615        *compare NegBin simulated values with fit from P, NB, ZIP and ZINB.;
+616        proc freq data=a;
+617           table yneg / out=obs;
+618        run;
+NOTE: There were 100 observations read from the data set WORK.A.
+NOTE: The data set WORK.OBS has 13 observations and 3 variables.
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+619
+620
+621        proc genmod data=a;
+622        model yneg=x1 x2/dist=poisson;
+623        output out=poisson predicted=pred pzero=pzero;
+624        run;
+NOTE: Algorithm converged.
+NOTE: The scale parameter was held fixed.
+NOTE: The data set WORK.POISSON has 100 observations and 15 variables.
+NOTE: PROC GENMOD iterated until a Newton-Raphson step changed no estimate by 1E-10. SAS 9.4 stops earlier by default
+      (CONVERGE=1E-4). Results can differ from SAS 9.4 in the trailing digits. JNUMERIC=SAS94 uses the documented SAS
+      9.4 method, or the closest reconstruction of it, for the stopping point of the fit; this has not been confirmed
+      against SAS 9.4 output.
+NOTE: PROCEDURE GENMOD used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+625
+626        proc genmod data=a;
+627        model yneg=x1 x2/dist=negbin;
+628        output out=negbin predicted=pred pzero=pzero;
+629        ods output ParameterEstimates=nbparms;
+630        run;
+NOTE: Algorithm converged.
+NOTE: The negative binomial dispersion parameter was estimated by maximum likelihood.
+NOTE: The data set WORK.NEGBIN has 100 observations and 15 variables.
+NOTE: PROC GENMOD iterated until a Newton-Raphson step changed no estimate by 1E-10. SAS 9.4 stops earlier by default
+      (CONVERGE=1E-4). Results can differ from SAS 9.4 in the trailing digits. JNUMERIC=SAS94 uses the documented SAS
+      9.4 method, or the closest reconstruction of it, for the stopping point of the fit; this has not been confirmed
+      against SAS 9.4 output.
+NOTE: The data set WORK.NBPARMS has 4 observations and 9 variables.
+NOTE: PROCEDURE GENMOD used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+631
+632        proc genmod data=a;
+633        model yneg=x1 x2/dist=zip;
+634        zeromodel x3;
+635        output out=zip predicted=pred pzero=pzero;
+636        run;
+NOTE: Algorithm converged.
+NOTE: The scale parameter was held fixed.
+NOTE: The data set WORK.ZIP has 100 observations and 15 variables.
+NOTE: PROC GENMOD iterated until a Newton-Raphson step changed no estimate by 1E-10. SAS 9.4 stops earlier by default
+      (CONVERGE=1E-4). Results can differ from SAS 9.4 in the trailing digits. JNUMERIC=SAS94 uses the documented SAS
+      9.4 method, or the closest reconstruction of it, for the stopping point of the fit; this has not been confirmed
+      against SAS 9.4 output.
+NOTE: PROCEDURE GENMOD used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+637
+638        proc genmod data=a;
+639        model yneg=x1 x2/dist=zinb;
+640        zeromodel x3;
+641        output out=zinb predicted=pred pzero=pzero;
+642        ods output ParameterEstimates=zinbparms;
+643        run;
+NOTE: Algorithm converged.
+NOTE: The negative binomial dispersion parameter was estimated by maximum likelihood.
+NOTE: The data set WORK.ZINB has 100 observations and 15 variables.
+NOTE: PROC GENMOD iterated until a Newton-Raphson step changed no estimate by 1E-10. SAS 9.4 stops earlier by default
+      (CONVERGE=1E-4). Results can differ from SAS 9.4 in the trailing digits. JNUMERIC=SAS94 uses the documented SAS
+      9.4 method, or the closest reconstruction of it, for the stopping point of the fit; this has not been confirmed
+      against SAS 9.4 output.
+NOTE: The data set WORK.ZINBPARMS has 4 observations and 9 variables.
+NOTE: PROCEDURE GENMOD used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+644
+645
+646
+647
+648
+649        proc means data=a noprint;
+650           var yneg;
+651           output out=maxcount max=max N=N;
+652        run;
+NOTE: There were 100 observations read from the data set WORK.A.
+NOTE: The data set WORK.MAXCOUNT has 1 observations and 4 variables.
+NOTE: PROCEDURE MEANS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+653
+654        data _null_;
+655          set maxcount;
+656          call symput('N',N);
+657          call symput('max',max);
+658        run;
+NOTE: Numeric values have been converted to character values at the places given by: (Line):(Column).
+      656:19   657:21
+
+NOTE: There were 1 observations read from the data set WORK.MAXCOUNT.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+659
+660        %let max=%sysfunc(strip(&max));
+661
+662
+663
+664        data poisson(drop= i);
+665           set poisson;
+666           lambda=pred;
+667           array ep{0:&max} ep0-ep&max;
+668           array c{0:&max} c0-c&max;
+669           do i = 0 to &max;
+670              if i=0 then ep{i}= pdf('POISSON',i,lambda);
+671              else        ep{i}= pdf('POISSON',i,lambda);
+672              c{i}=ifn(yneg=i,1,0);
+673           end;
+674        run;
+
+NOTE: There were 100 observations read from the data set WORK.POISSON.
+NOTE: The data set WORK.POISSON has 100 observations and 48 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+675
+676
+677        proc means data=poisson noprint;
+678           var ep0 - ep&max c0-c&max;
+679           output out=ep(drop=_TYPE_ _FREQ_) mean(ep0-ep&max)=ep0-ep&max;
+680           output out=p(drop=_TYPE_ _FREQ_) mean(c0-c&max)=p0-p&max;
+681        run;
+NOTE: There were 100 observations read from the data set WORK.POISSON.
+NOTE: The data set WORK.EP has 1 observations and 16 variables.
+NOTE: The data set WORK.P has 1 observations and 16 variables.
+NOTE: PROCEDURE MEANS used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+682
+683
+684        proc transpose data=ep out=ep(rename=(col1=poisson) drop=_NAME_);
+685        run;
+NOTE: The data set WORK.EP has 16 observations and 1 variables.
+NOTE: PROCEDURE TRANSPOSE used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+686
+687        proc transpose data=p out=p(rename=(col1=p) drop=_NAME_);
+688        run;
+NOTE: The data set WORK.P has 16 observations and 1 variables.
+NOTE: PROCEDURE TRANSPOSE used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+689
+690
+691        data poissonprob;
+692           merge ep p;
+693           poissondiff=p-poisson;
+694           yneg=_N_ -1;
+695           label poisson='Poisson Probabilities'
+696                 p='Relative Frequencies'
+697                 poissondiff='Observed minus Predicted';
+698        run;
+
+NOTE: There were 16 observations read from the data set WORK.EP.
+NOTE: There were 16 observations read from the data set WORK.P.
+NOTE: The data set WORK.POISSONPROB has 16 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+699
+700
+701
+702
+703
+704
+705
+706        data zip(drop= i);
+707           set zip;
+708           lambda=pred/(1-pzero);
+709           array ep{0:&max} ep0-ep&max;
+710           array c{0:&max} c0-c&max;
+711           do i = 0 to &max;
+712              if i=0 then ep{i}= pzero + (1-pzero)*pdf('POISSON',i,lambda);
+713              else        ep{i}=         (1-pzero)*pdf('POISSON',i,lambda);
+714              c{i}=ifn(yneg=i,1,0);
+715           end;
+716        run;
+
+NOTE: There were 100 observations read from the data set WORK.ZIP.
+NOTE: The data set WORK.ZIP has 100 observations and 48 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+717
+718
+719        proc means data=zip noprint;
+720           var ep0 - ep&max c0-c&max;
+721           output out=ep(drop=_TYPE_ _FREQ_) mean(ep0-ep&max)=ep0-ep&max;
+722           output out=p(drop=_TYPE_ _FREQ_) mean(c0-c&max)=p0-p&max;
+723        run;
+NOTE: There were 100 observations read from the data set WORK.ZIP.
+NOTE: The data set WORK.EP has 1 observations and 16 variables.
+NOTE: The data set WORK.P has 1 observations and 16 variables.
+NOTE: PROCEDURE MEANS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+724
+725
+726        proc transpose data=ep out=ep(rename=(col1=zip) drop=_NAME_);
+727        run;
+NOTE: The data set WORK.EP has 16 observations and 1 variables.
+NOTE: PROCEDURE TRANSPOSE used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+728
+729        proc transpose data=p out=p(rename=(col1=p) drop=_NAME_);
+730        run;
+NOTE: The data set WORK.P has 16 observations and 1 variables.
+NOTE: PROCEDURE TRANSPOSE used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+731
+732
+733        data zipprob;
+734           merge ep p;
+735           zipdiff=p-zip;
+736           yneg=_N_ -1;
+737           label zip='ZIPoisson Probabilities'
+738                 p='Relative Frequencies'
+739                 zipdiff='Observed minus Predicted';
+740        run;
+
+NOTE: There were 16 observations read from the data set WORK.EP.
+NOTE: There were 16 observations read from the data set WORK.P.
+NOTE: The data set WORK.ZIPPROB has 16 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+741
+742
+743
+744
+745
+746
+747        data nbparms;
+748           set nbparms(where=(Parameter="Dispersion"));
+749           keep estimate;
+750           call symput('knb',estimate);
+751        run;
+NOTE: Numeric values have been converted to character values at the places given by: (Line):(Column).
+      750:22
+
+NOTE: There were 1 observations read from the data set WORK.NBPARMS.
+      WHERE Parameter='Dispersion';
+NOTE: The data set WORK.NBPARMS has 1 observations and 1 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+752
+753        data negbin(drop= i);
+754           set negbin;
+755           lambda=pred;
+756           knb=&knb;
+757           array ep{0:&max} ep0-ep&max;
+758           array c{0:&max} c0-c&max;
+759           do i = 0 to &max;
+760              if i=0 then ep{i}=         pdf('NEGBINOMIAL',i,(1/(1+knb*lambda)),(1/knb));
+761              else        ep{i}=         pdf('NEGBINOMIAL',i,(1/(1+knb*lambda)),(1/knb));
+762              c{i}=ifn(yneg=i,1,0);
+763           end;
+764        run;
+
+NOTE: There were 100 observations read from the data set WORK.NEGBIN.
+NOTE: The data set WORK.NEGBIN has 100 observations and 49 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+765
+766
+767        proc means data=negbin noprint;
+768           var ep0 - ep&max c0-c&max;
+769           output out=ep(drop=_TYPE_ _FREQ_) mean(ep0-ep&max)=ep0-ep&max;
+770           output out=p(drop=_TYPE_ _FREQ_) mean(c0-c&max)=p0-p&max;
+771        run;
+NOTE: There were 100 observations read from the data set WORK.NEGBIN.
+NOTE: The data set WORK.EP has 1 observations and 16 variables.
+NOTE: The data set WORK.P has 1 observations and 16 variables.
+NOTE: PROCEDURE MEANS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+772
+773
+774        proc transpose data=ep out=ep(rename=(col1=nb) drop=_NAME_);
+775        run;
+NOTE: The data set WORK.EP has 16 observations and 1 variables.
+NOTE: PROCEDURE TRANSPOSE used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+776
+777        proc transpose data=p out=p(rename=(col1=p) drop=_NAME_);
+778        run;
+NOTE: The data set WORK.P has 16 observations and 1 variables.
+NOTE: PROCEDURE TRANSPOSE used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+779
+780
+781        data negbinprob;
+782           merge ep p;
+783           nbdiff=p-nb;
+784           yneg=_N_ -1;
+785           label nb='NB Probabilities'
+786                 p='Relative Frequencies'
+787                 nbdiff='Observed minus Predicted';
+788        run;
+
+NOTE: There were 16 observations read from the data set WORK.EP.
+NOTE: There were 16 observations read from the data set WORK.P.
+NOTE: The data set WORK.NEGBINPROB has 16 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+789
+790
+791
+792
+793
+794
+795
+796
+797
+798
+799        data zinbparms;
+800           set zinbparms(where=(Parameter="Dispersion"));
+801           keep estimate;
+802           call symput('k',estimate);
+803        run;
+NOTE: Numeric values have been converted to character values at the places given by: (Line):(Column).
+      802:20
+
+NOTE: There were 1 observations read from the data set WORK.ZINBPARMS.
+      WHERE Parameter='Dispersion';
+NOTE: The data set WORK.ZINBPARMS has 1 observations and 1 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+804
+805        data zinb(drop= i);
+806           set zinb;
+807           lambda=pred/(1-pzero);
+808           k=&k;
+809           array ep{0:&max} ep0-ep&max;
+810           array c{0:&max} c0-c&max;
+811           do i = 0 to &max;
+812              if i=0 then ep{i}= pzero + (1-pzero)*pdf('NEGBINOMIAL',i,(1/(1+k*lambda)),(1/k));
+813              else        ep{i}=         (1-pzero)*pdf('NEGBINOMIAL',i,(1/(1+k*lambda)),(1/k));
+814              c{i}=ifn(yneg=i,1,0);
+815           end;
+816        run;
+
+NOTE: There were 100 observations read from the data set WORK.ZINB.
+NOTE: The data set WORK.ZINB has 100 observations and 49 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+817
+818
+819        proc means data=zinb noprint;
+820           var ep0 - ep&max c0-c&max;
+821           output out=ep(drop=_TYPE_ _FREQ_) mean(ep0-ep&max)=ep0-ep&max;
+822           output out=p(drop=_TYPE_ _FREQ_) mean(c0-c&max)=p0-p&max;
+823        run;
+NOTE: There were 100 observations read from the data set WORK.ZINB.
+NOTE: The data set WORK.EP has 1 observations and 16 variables.
+NOTE: The data set WORK.P has 1 observations and 16 variables.
+NOTE: PROCEDURE MEANS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+824
+825
+826        proc transpose data=ep out=ep(rename=(col1=zinb) drop=_NAME_);
+827        run;
+NOTE: The data set WORK.EP has 16 observations and 1 variables.
+NOTE: PROCEDURE TRANSPOSE used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+828
+829        proc transpose data=p out=p(rename=(col1=p) drop=_NAME_);
+830        run;
+NOTE: The data set WORK.P has 16 observations and 1 variables.
+NOTE: PROCEDURE TRANSPOSE used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+831
+832
+833        data zinbprob;
+834           merge ep p;
+835           zinbdiff=p-zinb;
+836           yneg=_N_ -1;
+837           label zinb='ZINB Probabilities'
+838                 p='Relative Frequencies'
+839                 zinbdiff='Observed minus Predicted';
+840        run;
+
+NOTE: There were 16 observations read from the data set WORK.EP.
+NOTE: There were 16 observations read from the data set WORK.P.
+NOTE: The data set WORK.ZINBPROB has 16 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+841
+842
+843        data compare;
+844           merge poissonprob zipprob negbinprob zinbprob;
+845           by yneg;
+846        run;
+
+NOTE: There were 16 observations read from the data set WORK.POISSONPROB.
+NOTE: There were 16 observations read from the data set WORK.ZIPPROB.
+NOTE: There were 16 observations read from the data set WORK.NEGBINPROB.
+NOTE: There were 16 observations read from the data set WORK.ZINBPROB.
+NOTE: The data set WORK.COMPARE has 16 observations and 10 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.02 seconds
+      
+
+847
+848
+849        proc sgplot;
+850           yaxis label='Probability';
+851           xaxis label='Simulated yneg Value';
+852           series y=p  x=yneg / name='obs' legendlabel='Observed'
+853              lineattrs=(color=black thickness=4px);
+854           series y=poisson x=yneg / name='poi' legendlabel='Poisson'
+855              lineattrs=(color=blue);
+856           series y=nb x=yneg/ name='nb' legendlabel='Negative Binomial'
+857              lineattrs=(color=red);
+858           series y=zip x=yneg/ name='zip' legendlabel='ZIP'
+859              lineattrs=(color=blue pattern=2);
+860           series y=zinb x=yneg/ name='zinb' legendlabel='ZINB'
+861              lineattrs=(color=red pattern=2);
+862           discretelegend 'poi' 'zip' 'nb' 'zinb' 'obs' / title='Models:'
+863              location=inside position=ne across=2 down=3;
+864        run;
+NOTE: Listing image output written to ./ods_output/sgplot4.svg.
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.04 seconds
+      cpu time            0.04 seconds
+      
+
+865
+866
+867
+868        proc sgplot;
+869           yaxis label='Probability differences';
+870           xaxis label='Simulated yneg Value';
+871           series y=poissondiff x=yneg / name='poi' legendlabel='Poisson'
+872              lineattrs=(color=blue);
+873           series y=nbdiff x=yneg/ name='nb' legendlabel='Negative Binomial'
+874              lineattrs=(color=red);
+875           series y=zipdiff x=yneg/ name='zip' legendlabel='ZIP'
+876              lineattrs=(color=blue pattern=2);
+877           series y=zinbdiff x=yneg/ name='zinb' legendlabel='ZINB'
+878              lineattrs=(color=red pattern=2);
+879           discretelegend 'poi' 'zip' 'nb' 'zinb' 'obs' / title='Models:'
+880              location=inside position=ne across=2 down=3;
+881        run;
+NOTE: Listing image output written to ./ods_output/sgplot5.svg.
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.04 seconds
+      cpu time            0.04 seconds
+      
+
+882
+883
+884
+885
+886
+887
+888
+889
+890
+891
+892
+893
+894
+895
+896
+897
+898
+899
+900
+901
+902
+903
+904
+905
+906
+907
+908
+909
+910
+911
+912        *compare NegBin simulated values with fit from P, NB, ZIP and ZINB.;
+913        proc freq data=a;
+914           table ynegzim / out=obs;
+915        run;
+NOTE: There were 100 observations read from the data set WORK.A.
+NOTE: The data set WORK.OBS has 12 observations and 3 variables.
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+916
+917
+918        proc genmod data=a;
+919        model ynegzim=x1 x2/dist=poisson;
+920        output out=poisson predicted=pred pzero=pzero;
+921        run;
+NOTE: Algorithm converged.
+NOTE: The scale parameter was held fixed.
+NOTE: The data set WORK.POISSON has 100 observations and 15 variables.
+NOTE: PROC GENMOD iterated until a Newton-Raphson step changed no estimate by 1E-10. SAS 9.4 stops earlier by default
+      (CONVERGE=1E-4). Results can differ from SAS 9.4 in the trailing digits. JNUMERIC=SAS94 uses the documented SAS
+      9.4 method, or the closest reconstruction of it, for the stopping point of the fit; this has not been confirmed
+      against SAS 9.4 output.
+NOTE: PROCEDURE GENMOD used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+922
+923        proc genmod data=a;
+924        model ynegzim=x1 x2/dist=negbin;
+925        output out=negbin predicted=pred pzero=pzero;
+926        ods output ParameterEstimates=nbparms;
+927        run;
+NOTE: Algorithm converged.
+NOTE: The negative binomial dispersion parameter was estimated by maximum likelihood.
+NOTE: The data set WORK.NEGBIN has 100 observations and 15 variables.
+NOTE: PROC GENMOD iterated until a Newton-Raphson step changed no estimate by 1E-10. SAS 9.4 stops earlier by default
+      (CONVERGE=1E-4). Results can differ from SAS 9.4 in the trailing digits. JNUMERIC=SAS94 uses the documented SAS
+      9.4 method, or the closest reconstruction of it, for the stopping point of the fit; this has not been confirmed
+      against SAS 9.4 output.
+NOTE: The data set WORK.NBPARMS has 4 observations and 9 variables.
+NOTE: PROCEDURE GENMOD used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+928
+929        proc genmod data=a;
+930        model ynegzim=x1 x2/dist=zip;
+931        zeromodel x3;
+932        output out=zip predicted=pred pzero=pzero;
+933        run;
+NOTE: Algorithm converged.
+NOTE: The scale parameter was held fixed.
+NOTE: The data set WORK.ZIP has 100 observations and 15 variables.
+NOTE: PROC GENMOD iterated until a Newton-Raphson step changed no estimate by 1E-10. SAS 9.4 stops earlier by default
+      (CONVERGE=1E-4). Results can differ from SAS 9.4 in the trailing digits. JNUMERIC=SAS94 uses the documented SAS
+      9.4 method, or the closest reconstruction of it, for the stopping point of the fit; this has not been confirmed
+      against SAS 9.4 output.
+NOTE: PROCEDURE GENMOD used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+934
+935        proc genmod data=a;
+936        model ynegzim=x1 x2/dist=zinb;
+937        zeromodel x3;
+938        output out=zinb predicted=pred pzero=pzero;
+939        ods output ParameterEstimates=zinbparms;
+940        run;
+NOTE: Algorithm converged.
+NOTE: The negative binomial dispersion parameter was estimated by maximum likelihood.
+NOTE: The data set WORK.ZINB has 100 observations and 15 variables.
+NOTE: PROC GENMOD iterated until a Newton-Raphson step changed no estimate by 1E-10. SAS 9.4 stops earlier by default
+      (CONVERGE=1E-4). Results can differ from SAS 9.4 in the trailing digits. JNUMERIC=SAS94 uses the documented SAS
+      9.4 method, or the closest reconstruction of it, for the stopping point of the fit; this has not been confirmed
+      against SAS 9.4 output.
+NOTE: The data set WORK.ZINBPARMS has 4 observations and 9 variables.
+NOTE: PROCEDURE GENMOD used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+941
+942
+943
+944
+945
+946        proc means data=a noprint;
+947           var ynegzim;
+948           output out=maxcount max=max N=N;
+949        run;
+NOTE: There were 100 observations read from the data set WORK.A.
+NOTE: The data set WORK.MAXCOUNT has 1 observations and 4 variables.
+NOTE: PROCEDURE MEANS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+950
+951        data _null_;
+952          set maxcount;
+953          call symput('N',N);
+954          call symput('max',max);
+955        run;
+NOTE: Numeric values have been converted to character values at the places given by: (Line):(Column).
+      953:19   954:21
+
+NOTE: There were 1 observations read from the data set WORK.MAXCOUNT.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+956
+957        %let max=%sysfunc(strip(&max));
+958
+959
+960
+961        data poisson(drop= i);
+962           set poisson;
+963           lambda=pred;
+964           array ep{0:&max} ep0-ep&max;
+965           array c{0:&max} c0-c&max;
+966           do i = 0 to &max;
+967              if i=0 then ep{i}= pdf('POISSON',i,lambda);
+968              else        ep{i}= pdf('POISSON',i,lambda);
+969              c{i}=ifn(ynegzim=i,1,0);
+970           end;
+971        run;
+
+NOTE: There were 100 observations read from the data set WORK.POISSON.
+NOTE: The data set WORK.POISSON has 100 observations and 42 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+972
+973
+974        proc means data=poisson noprint;
+975           var ep0 - ep&max c0-c&max;
+976           output out=ep(drop=_TYPE_ _FREQ_) mean(ep0-ep&max)=ep0-ep&max;
+977           output out=p(drop=_TYPE_ _FREQ_) mean(c0-c&max)=p0-p&max;
+978        run;
+NOTE: There were 100 observations read from the data set WORK.POISSON.
+NOTE: The data set WORK.EP has 1 observations and 13 variables.
+NOTE: The data set WORK.P has 1 observations and 13 variables.
+NOTE: PROCEDURE MEANS used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+979
+980
+981        proc transpose data=ep out=ep(rename=(col1=poisson) drop=_NAME_);
+982        run;
+NOTE: The data set WORK.EP has 13 observations and 1 variables.
+NOTE: PROCEDURE TRANSPOSE used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+983
+984        proc transpose data=p out=p(rename=(col1=p) drop=_NAME_);
+985        run;
+NOTE: The data set WORK.P has 13 observations and 1 variables.
+NOTE: PROCEDURE TRANSPOSE used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+986
+987
+988        data poissonprob;
+989           merge ep p;
+990           poissondiff=p-poisson;
+991           ynegzim=_N_ -1;
+992           label poisson='Poisson Probabilities'
+993                 p='Relative Frequencies'
+994                 poissondiff='Observed minus Predicted';
+995        run;
+
+NOTE: There were 13 observations read from the data set WORK.EP.
+NOTE: There were 13 observations read from the data set WORK.P.
+NOTE: The data set WORK.POISSONPROB has 13 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+996
+997
+998
+999
+1000
+1001
+1002
+1003       data zip(drop= i);
+1004          set zip;
+1005          lambda=pred/(1-pzero);
+1006          array ep{0:&max} ep0-ep&max;
+1007          array c{0:&max} c0-c&max;
+1008          do i = 0 to &max;
+1009             if i=0 then ep{i}= pzero + (1-pzero)*pdf('POISSON',i,lambda);
+1010             else        ep{i}=         (1-pzero)*pdf('POISSON',i,lambda);
+1011             c{i}=ifn(ynegzim=i,1,0);
+1012          end;
+1013       run;
+
+NOTE: There were 100 observations read from the data set WORK.ZIP.
+NOTE: The data set WORK.ZIP has 100 observations and 42 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+1014
+1015
+1016       proc means data=zip noprint;
+1017          var ep0 - ep&max c0-c&max;
+1018          output out=ep(drop=_TYPE_ _FREQ_) mean(ep0-ep&max)=ep0-ep&max;
+1019          output out=p(drop=_TYPE_ _FREQ_) mean(c0-c&max)=p0-p&max;
+1020       run;
+NOTE: There were 100 observations read from the data set WORK.ZIP.
+NOTE: The data set WORK.EP has 1 observations and 13 variables.
+NOTE: The data set WORK.P has 1 observations and 13 variables.
+NOTE: PROCEDURE MEANS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+1021
+1022
+1023       proc transpose data=ep out=ep(rename=(col1=zip) drop=_NAME_);
+1024       run;
+NOTE: The data set WORK.EP has 13 observations and 1 variables.
+NOTE: PROCEDURE TRANSPOSE used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+1025
+1026       proc transpose data=p out=p(rename=(col1=p) drop=_NAME_);
+1027       run;
+NOTE: The data set WORK.P has 13 observations and 1 variables.
+NOTE: PROCEDURE TRANSPOSE used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+1028
+1029
+1030       data zipprob;
+1031          merge ep p;
+1032          zipdiff=p-zip;
+1033          ynegzim=_N_ -1;
+1034          label zip='ZIPoisson Probabilities'
+1035                p='Relative Frequencies'
+1036                zipdiff='Observed minus Predicted';
+1037       run;
+
+NOTE: There were 13 observations read from the data set WORK.EP.
+NOTE: There were 13 observations read from the data set WORK.P.
+NOTE: The data set WORK.ZIPPROB has 13 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+1038
+1039
+1040
+1041
+1042
+1043
+1044       data nbparms;
+1045          set nbparms(where=(Parameter="Dispersion"));
+1046          keep estimate;
+1047          call symput('knb',estimate);
+1048       run;
+NOTE: Numeric values have been converted to character values at the places given by: (Line):(Column).
+      1047:22
+
+NOTE: There were 1 observations read from the data set WORK.NBPARMS.
+      WHERE Parameter='Dispersion';
+NOTE: The data set WORK.NBPARMS has 1 observations and 1 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+1049
+1050       data negbin(drop= i);
+1051          set negbin;
+1052          lambda=pred;
+1053          knb=&knb;
+1054          array ep{0:&max} ep0-ep&max;
+1055          array c{0:&max} c0-c&max;
+1056          do i = 0 to &max;
+1057             if i=0 then ep{i}=         pdf('NEGBINOMIAL',i,(1/(1+knb*lambda)),(1/knb));
+1058             else        ep{i}=         pdf('NEGBINOMIAL',i,(1/(1+knb*lambda)),(1/knb));
+1059             c{i}=ifn(ynegzim=i,1,0);
+1060          end;
+1061       run;
+
+NOTE: There were 100 observations read from the data set WORK.NEGBIN.
+NOTE: The data set WORK.NEGBIN has 100 observations and 43 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+1062
+1063
+1064       proc means data=negbin noprint;
+1065          var ep0 - ep&max c0-c&max;
+1066          output out=ep(drop=_TYPE_ _FREQ_) mean(ep0-ep&max)=ep0-ep&max;
+1067          output out=p(drop=_TYPE_ _FREQ_) mean(c0-c&max)=p0-p&max;
+1068       run;
+NOTE: There were 100 observations read from the data set WORK.NEGBIN.
+NOTE: The data set WORK.EP has 1 observations and 13 variables.
+NOTE: The data set WORK.P has 1 observations and 13 variables.
+NOTE: PROCEDURE MEANS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+1069
+1070
+1071       proc transpose data=ep out=ep(rename=(col1=nb) drop=_NAME_);
+1072       run;
+NOTE: The data set WORK.EP has 13 observations and 1 variables.
+NOTE: PROCEDURE TRANSPOSE used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+1073
+1074       proc transpose data=p out=p(rename=(col1=p) drop=_NAME_);
+1075       run;
+NOTE: The data set WORK.P has 13 observations and 1 variables.
+NOTE: PROCEDURE TRANSPOSE used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+1076
+1077
+1078       data negbinprob;
+1079          merge ep p;
+1080          nbdiff=p-nb;
+1081          ynegzim=_N_ -1;
+1082          label nb='NB Probabilities'
+1083                p='Relative Frequencies'
+1084                nbdiff='Observed minus Predicted';
+1085       run;
+
+NOTE: There were 13 observations read from the data set WORK.EP.
+NOTE: There were 13 observations read from the data set WORK.P.
+NOTE: The data set WORK.NEGBINPROB has 13 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+1086
+1087
+1088
+1089
+1090
+1091
+1092
+1093
+1094
+1095
+1096       data zinbparms;
+1097          set zinbparms(where=(Parameter="Dispersion"));
+1098          keep estimate;
+1099          call symput('k',estimate);
+1100       run;
+NOTE: Numeric values have been converted to character values at the places given by: (Line):(Column).
+      1099:20
+
+NOTE: There were 1 observations read from the data set WORK.ZINBPARMS.
+      WHERE Parameter='Dispersion';
+NOTE: The data set WORK.ZINBPARMS has 1 observations and 1 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+1101
+1102       data zinb(drop= i);
+1103          set zinb;
+1104          lambda=pred/(1-pzero);
+1105          k=&k;
+1106          array ep{0:&max} ep0-ep&max;
+1107          array c{0:&max} c0-c&max;
+1108          do i = 0 to &max;
+1109             if i=0 then ep{i}= pzero + (1-pzero)*pdf('NEGBINOMIAL',i,(1/(1+k*lambda)),(1/k));
+1110             else        ep{i}=         (1-pzero)*pdf('NEGBINOMIAL',i,(1/(1+k*lambda)),(1/k));
+1111             c{i}=ifn(ynegzim=i,1,0);
+1112          end;
+1113       run;
+
+NOTE: There were 100 observations read from the data set WORK.ZINB.
+NOTE: The data set WORK.ZINB has 100 observations and 43 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+1114
+1115
+1116       proc means data=zinb noprint;
+1117          var ep0 - ep&max c0-c&max;
+1118          output out=ep(drop=_TYPE_ _FREQ_) mean(ep0-ep&max)=ep0-ep&max;
+1119          output out=p(drop=_TYPE_ _FREQ_) mean(c0-c&max)=p0-p&max;
+1120       run;
+NOTE: There were 100 observations read from the data set WORK.ZINB.
+NOTE: The data set WORK.EP has 1 observations and 13 variables.
+NOTE: The data set WORK.P has 1 observations and 13 variables.
+NOTE: PROCEDURE MEANS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+1121
+1122
+1123       proc transpose data=ep out=ep(rename=(col1=zinb) drop=_NAME_);
+1124       run;
+NOTE: The data set WORK.EP has 13 observations and 1 variables.
+NOTE: PROCEDURE TRANSPOSE used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+1125
+1126       proc transpose data=p out=p(rename=(col1=p) drop=_NAME_);
+1127       run;
+NOTE: The data set WORK.P has 13 observations and 1 variables.
+NOTE: PROCEDURE TRANSPOSE used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+1128
+1129
+1130       data zinbprob;
+1131          merge ep p;
+1132          zinbdiff=p-zinb;
+1133          ynegzim=_N_ -1;
+1134          label zinb='ZINB Probabilities'
+1135                p='Relative Frequencies'
+1136                zinbdiff='Observed minus Predicted';
+1137       run;
+
+NOTE: There were 13 observations read from the data set WORK.EP.
+NOTE: There were 13 observations read from the data set WORK.P.
+NOTE: The data set WORK.ZINBPROB has 13 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+1138
+1139
+1140       data compare;
+1141          merge poissonprob zipprob negbinprob zinbprob;
+1142          by ynegzim;
+1143       run;
+
+NOTE: There were 13 observations read from the data set WORK.POISSONPROB.
+NOTE: There were 13 observations read from the data set WORK.ZIPPROB.
+NOTE: There were 13 observations read from the data set WORK.NEGBINPROB.
+NOTE: There were 13 observations read from the data set WORK.ZINBPROB.
+NOTE: The data set WORK.COMPARE has 13 observations and 10 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.02 seconds
+      
+
+1144
+1145
+1146       proc sgplot;
+1147          yaxis label='Probability';
+1148          xaxis label='Simulated ynegzim Value';
+1149          series y=p  x=ynegzim / name='obs' legendlabel='Observed'
+1150             lineattrs=(color=black thickness=4px);
+1151          series y=poisson x=ynegzim / name='poi' legendlabel='Poisson'
+1152             lineattrs=(color=blue);
+1153          series y=nb x=ynegzim/ name='nb' legendlabel='Negative Binomial'
+1154             lineattrs=(color=red);
+1155          series y=zip x=ynegzim/ name='zip' legendlabel='ZIP'
+1156             lineattrs=(color=blue pattern=2);
+1157          series y=zinb x=ynegzim/ name='zinb' legendlabel='ZINB'
+1158             lineattrs=(color=red pattern=2);
+1159          discretelegend 'poi' 'zip' 'nb' 'zinb' 'obs' / title='Models:'
+1160             location=inside position=ne across=2 down=3;
+1161       run;
+NOTE: Listing image output written to ./ods_output/sgplot6.svg.
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.04 seconds
+      cpu time            0.04 seconds
+      
+
+1162
+1163
+1164
+1165       proc sgplot;
+1166          yaxis label='Probability differences';
+1167          xaxis label='Simulated ynegzim Value';
+1168          series y=poissondiff x=ynegzim / name='poi' legendlabel='Poisson'
+1169             lineattrs=(color=blue);
+1170          series y=nbdiff x=ynegzim/ name='nb' legendlabel='Negative Binomial'
+1171             lineattrs=(color=red);
+1172          series y=zipdiff x=ynegzim/ name='zip' legendlabel='ZIP'
+1173             lineattrs=(color=blue pattern=2);
+1174          series y=zinbdiff x=ynegzim/ name='zinb' legendlabel='ZINB'
+1175             lineattrs=(color=red pattern=2);
+1176          discretelegend 'poi' 'zip' 'nb' 'zinb' 'obs' / title='Models:'
+1177             location=inside position=ne across=2 down=3;
+1178       run;
+NOTE: Listing image output written to ./ods_output/sgplot7.svg.
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.04 seconds
+      cpu time            0.04 seconds
+      
+
+1179
+1180

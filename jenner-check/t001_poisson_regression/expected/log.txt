@@ -1,0 +1,200 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2
+3          title1 'Deaths from testicular cancer in Japan';
+4                 data tcancer;
+5                    input age pop1 c1 pop2 c2 pop3 c3 pop4 c4 pop5 c5;
+6                    array p(5) pop1-pop5;       /* populations at each year group */
+7                    array d(5) c1-c5;         /* cancer cases for each year group */
+8                    label
+9                       agegrp = 'age in 5yr interval'
+10                      logpop = 'log-population';
+11                     /* Produce a separate line for each year/age combination    */
+12                    agegrp=age/5;                  /* age in five year intervals */
+13                    do j=1 to 5;                   /* for each line read in . .  */
+14                       deaths=d(j);                   /* number of cancer deaths */
+15                       logpop=log(p(j));                    /* log of population */
+16                       year=j-1;                  /* recode the years as 0,...,4 */
+17                       yearc=year;                              /* year category */
+18                       cohort=agegrp - year + 4; /* identify the diagonal cohort */
+19                       output;     /* produce five output lines for each read in */
+20                    end;
+21                    drop j pop1-pop5 c1-c5;           /* omit unneeded variables */
+22                    datalines;
+41          run;
+
+NOTE: The data set WORK.TCANCER has 90 observations and 7 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+42                title2 'Model (5.1): Cohort, age, year; No population information';
+43                proc genmod;
+44                   class yearc agegrp cohort;
+45                   model deaths  = yearc agegrp cohort / type1 type3 dist=Poisson;
+46                run;
+NOTE: Algorithm converged.
+NOTE: The scale parameter was held fixed.
+NOTE: PROC GENMOD iterated until a Newton-Raphson step changed no estimate by 1E-10. SAS 9.4 stops earlier by default
+      (CONVERGE=1E-4). Results can differ from SAS 9.4 in the trailing digits. JNUMERIC=SAS94 uses the documented SAS
+      9.4 method, or the closest reconstruction of it, for the stopping point of the fit; this has not been confirmed
+      against SAS 9.4 output.
+NOTE: PROCEDURE GENMOD used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+47                proc genmod;
+48                   class yearc agegrp cohort;
+49                   model deaths  = agegrp cohort yearc/ type1 type3 dist=Poisson;
+50                run;
+NOTE: Algorithm converged.
+NOTE: The scale parameter was held fixed.
+NOTE: PROC GENMOD iterated until a Newton-Raphson step changed no estimate by 1E-10. SAS 9.4 stops earlier by default
+      (CONVERGE=1E-4). Results can differ from SAS 9.4 in the trailing digits. JNUMERIC=SAS94 uses the documented SAS
+      9.4 method, or the closest reconstruction of it, for the stopping point of the fit; this has not been confirmed
+      against SAS 9.4 output.
+NOTE: PROCEDURE GENMOD used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+51                title2 'Model (5.2): Cohort, age, year, and offset log(Pop)';
+52                proc genmod;
+53                   class yearc agegrp cohort;
+54         *not used with SAS Studio
+55         		  ods listing exclude obstats;  /* turn off the obstats listing */
+56                   output out=fitted  reschi=reschi; /* create an output dataset */
+57                   model deaths  = yearc agegrp cohort
+58                       /  obstats type1 type3 offset=logpop dist=Poisson;
+59                run;
+NOTE: Algorithm converged.
+NOTE: The scale parameter was held fixed.
+NOTE: The data set WORK.FITTED has 90 observations and 8 variables.
+NOTE: PROC GENMOD iterated until a Newton-Raphson step changed no estimate by 1E-10. SAS 9.4 stops earlier by default
+      (CONVERGE=1E-4). Results can differ from SAS 9.4 in the trailing digits. JNUMERIC=SAS94 uses the documented SAS
+      9.4 method, or the closest reconstruction of it, for the stopping point of the fit; this has not been confirmed
+      against SAS 9.4 output.
+NOTE: PROCEDURE GENMOD used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.02 seconds
+      
+
+60                proc sgplot data=fitted;              /* bubble plot of residuals */
+61                   bubble y=year x=agegrp size=reschi;
+62                run;
+NOTE: Listing image output written to ./ods_output/sgplot.svg.
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.05 seconds
+      cpu time            0.05 seconds
+      
+
+63
+64
+65
+66
+67
+68         title1 'Diversity of species';
+69               data species;
+70         INFILE DATALINES DELIMITER=',' DSD;
+71                  input name :$15. species area d2neigh d2sc adjsp;
+72         		length name $20.;
+73         		loga=log(area);
+74         		area=area/100;
+75         		adjsp=adjsp/100;
+76         		d2sc=d2sc/100;
+77         		d2neigh=d2neigh/100;
+78         		isa=0; if name='Isabela' then isa=1;
+79         		label
+80         			species = '# of species on island'
+81         			area = 'in sq-km'
+82         			loga = 'log area'
+83         			d2neigh = 'distance to nearest neighbor'
+84         			d2sc = 'distance to Santa Cruz'
+85         			adjsp = '# of species on adjacent island';
+86                   cards;
+117        run;
+WARNING: Length of character variable name has already been set.
+         Use the LENGTH statement as the very first statement in the DATA STEP to declare the length of a character variable.
+
+NOTE: The data set WORK.SPECIES has 30 observations and 8 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+118
+119
+120        proc print;
+121        run;
+
+NOTE: There were 30 observations read from the data set WORK.SPECIES.
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+122
+123        title2 'Fit Poisson model with all pairwise interactions';
+124        proc genmod data=species;
+125        	ods output obstats=fit;
+126        	model species = loga | d2neigh | adjsp | d2sc @2 isa
+127        	/ dist=Poisson obstats type1 type3;
+128        run;
+NOTE: Algorithm converged.
+NOTE: The scale parameter was held fixed.
+NOTE: PROC GENMOD iterated until a Newton-Raphson step changed no estimate by 1E-10. SAS 9.4 stops earlier by default
+      (CONVERGE=1E-4). Results can differ from SAS 9.4 in the trailing digits. JNUMERIC=SAS94 uses the documented SAS
+      9.4 method, or the closest reconstruction of it, for the stopping point of the fit; this has not been confirmed
+      against SAS 9.4 output.
+NOTE: The data set WORK.FIT has 30 observations and 40 variables.
+NOTE: PROCEDURE GENMOD used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+129
+130        title2 'Fit QuasiPoisson model with all pairwise interactions';
+131        proc genmod data=species;
+132        	ods output obstats=fit;
+133        	model species = loga | d2neigh | adjsp | d2sc @2 isa
+134        	/ dist=Poisson obstats type1 type3 scale=pearson;
+135        run;
+NOTE: Algorithm converged.
+NOTE: The scale parameter was estimated by the square root of Pearson's Chi-Square/DOF.
+NOTE: PROC GENMOD iterated until a Newton-Raphson step changed no estimate by 1E-10. SAS 9.4 stops earlier by default
+      (CONVERGE=1E-4). Results can differ from SAS 9.4 in the trailing digits. JNUMERIC=SAS94 uses the documented SAS
+      9.4 method, or the closest reconstruction of it, for the stopping point of the fit; this has not been confirmed
+      against SAS 9.4 output.
+NOTE: The data set WORK.FIT has 30 observations and 40 variables.
+NOTE: PROCEDURE GENMOD used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+136
+137        title2 'Fit Negative Binomial model with all pairwise interactions';
+138        proc genmod data=species;
+139        	ods output obstats=fit;
+140        	model species = loga | d2neigh | adjsp | d2sc @2 isa
+141        	/ dist=Negbin obstats type1 type3;
+142        run;
+NOTE: Algorithm converged.
+NOTE: The negative binomial dispersion parameter was estimated by maximum likelihood.
+NOTE: PROC GENMOD iterated until a Newton-Raphson step changed no estimate by 1E-10. SAS 9.4 stops earlier by default
+      (CONVERGE=1E-4). Results can differ from SAS 9.4 in the trailing digits. JNUMERIC=SAS94 uses the documented SAS
+      9.4 method, or the closest reconstruction of it, for the stopping point of the fit; this has not been confirmed
+      against SAS 9.4 output.
+NOTE: The data set WORK.FIT has 30 observations and 40 variables.
+NOTE: PROCEDURE GENMOD used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+143
+144
+145
+146
+147
+148

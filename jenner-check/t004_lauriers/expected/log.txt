@@ -1,0 +1,53 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2
+3          data WORK.LAURIERS;
+4          	infile datalines dsd;
+5          	input rowid masse taille espece :$20.;
+6          	datalines;
+79         ;
+80         run;
+
+NOTE: The data set WORK.LAURIERS has 72 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+81
+82         PROC CONTENTS DATA=WORK.LAURIERS; RUN;
+NOTE: PROCEDURE CONTENTS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+83
+84         PROC REG DATA=LAURIERS;
+85         	MODEL taille=masse;
+86         	OUTPUT OUT=WORK.RESIDUSLAURIERS RESIDUAL=RES PREDICTED=PRED;
+87         RUN;
+88
+89         PROC UnIvArIaTe DATA=work.residuslauriers normaltest;
+NOTE: The data set WORK.RESIDUSLAURIERS has 72 observations and 6 variables.
+NOTE: PROCEDURE REG used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.00 seconds
+      
+
+90         	Var RES;
+91         RUN;
+NOTE: There were 72 observations read from the data set WORK.RESIDUSLAURIERS.
+NOTE: PROCEDURE UNIVARIATE used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+92
+93         *Absence de normalité;
+94
+95         /*
+96         Commentaires
+97         sur
+98         quatre
+99         lignes
+100        */

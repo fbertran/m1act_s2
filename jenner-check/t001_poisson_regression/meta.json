@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_poisson_regression",
+  "source_file": "poisson_regression.sas",
+  "source_blob_sha": "9804bcc9d00df9128472803e18c4354f847b5d2e",
+  "source_commit": "bdc4c6c9a148fda3e2d133eafc0884eef442bdce",
+  "notes": "Poisson GENMOD models: testicular cancer deaths (age/year/cohort with offset) and Galapagos species counts (Poisson, quasi-Poisson, negative binomial). Script unmodified."
+}

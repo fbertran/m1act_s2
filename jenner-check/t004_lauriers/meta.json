@@ -1,0 +1,7 @@
+{
+  "bundle": "t004_lauriers",
+  "source_file": "lauriers.sas",
+  "source_blob_sha": "5ec608c5eefe0156133ae911c16040b09a540b1b",
+  "source_commit": "bdc4c6c9a148fda3e2d133eafc0884eef442bdce",
+  "notes": "PROC REG taille~masse and normality test of residuals. PROC IMPORT of lauriers.csv replaced by an equivalent inline datalines step (72 rows); trailing PROC PRINT of an undefined dataset omitted."
+}
