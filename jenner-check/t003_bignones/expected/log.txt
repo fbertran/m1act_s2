@@ -1,0 +1,47 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2
+3          data WORK.bignones;
+4          	infile datalines dsd;
+5          	input rowid masse masse_sec;
+6          	datalines;
+77         ;
+78         run;
+
+NOTE: The data set WORK.BIGNONES has 70 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+79
+80         PROC CONTENTS DATA=WORK.bignones; RUN;
+NOTE: PROCEDURE CONTENTS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+81
+82         PROC REG DATA=bignones ;
+83         	MODEL masse=masse_sec / SPEC HCCMETHOD=3;
+84         	*Defaut d'homogeneite des variances. La methode HCCMETHOD=3 est
+85         	recommandee si la taille de l'echantillon est inferieure
+86         	ou egale à 250.;
+87         	OUTPUT OUT=WORK.RESIDUSbignones RESIDUAL=RES PREDICTED=PRED;
+88         RUN;
+89
+90         PROC UnIvArIaTe DATA=work.residusbignones normaltest;
+NOTE: The data set WORK.RESIDUSBIGNONES has 70 observations and 5 variables.
+NOTE: PROCEDURE REG used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+91         	Var RES;
+92         RUN;
+NOTE: There were 70 observations read from the data set WORK.RESIDUSBIGNONES.
+NOTE: PROCEDURE UNIVARIATE used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+

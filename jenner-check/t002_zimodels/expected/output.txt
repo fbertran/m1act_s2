@@ -1,0 +1,868 @@
+                                                   The Jenner System             10:28 Thursday, December 31, 2026     1
+
+                                                   The FREQ Procedure
+
+                                                                Cumulative    Cumulative
+                               ypoi    Frequency     Percent     Frequency      Percent
+                               ---------------------------------------------------------
+                                  0          10       10.00            10        10.00
+                                  1          20       20.00            30        30.00
+                                  2          17       17.00            47        47.00
+                                  3          18       18.00            65        65.00
+                                  4          15       15.00            80        80.00
+                                  5           8        8.00            88        88.00
+                                  6           9        9.00            97        97.00
+                                  7           2        2.00            99        99.00
+                                 10           1        1.00           100       100.00
+                                                   The Jenner System             10:28 Thursday, December 31, 2026     2
+
+                                                  The GENMOD Procedure
+
+                                                   Model Information     
+
+                                              Data Set             WORK.A
+                                              Distribution        Poisson
+                                              Link Function           Log
+                                              Dependent Variable     ypoi
+
+
+                                           Number of Observations Read    100
+                                           Number of Observations Used    100
+
+
+                                         Criteria For Assessing Goodness Of Fit       
+
+                                  Criterion                    DF      Value  Value/DF
+                                  ------------------------  -----  ---------  --------
+                                  Deviance                     97   115.6306    1.1921
+                                  Scaled Deviance              97   115.6306    1.1921
+                                  Pearson Chi-Square           97    99.1076    1.0217
+                                  Scaled Pearson X2            97    99.1076    1.0217
+                                  Log Likelihood                     33.6556          
+                                  Full Log Likelihood              -187.7183          
+                                  AIC (smaller is better)           381.4367          
+                                  AICC (smaller is better)          381.6867          
+                                  BIC (smaller is better)           389.2522          
+
+
+                                                  Algorithm converged.
+
+
+                                   Analysis Of Maximum Likelihood Parameter Estimates                   
+
+                                                   Standard  Wald 95% Confidence        Wald
+                Parameter            DF  Estimate     Error        Limits         Chi-Square  Pr > ChiSq
+                ---------  -----  -----  --------  --------  ---------  --------  ----------  ----------
+                Intercept             1    0.9772    0.0635     0.8528    1.1017      236.96      <.0001
+                x1                    1    0.3107    0.0614     0.1903    0.4311       25.58      <.0001
+                x2                    1    0.2293    0.0591     0.1135    0.3450       15.07      0.0001
+                Scale                 0    1.0000    0.0000     1.0000    1.0000                        
+
+                                       NOTE: The scale parameter was held fixed.
+                                                   The Jenner System             10:28 Thursday, December 31, 2026     3
+
+                                                  The GENMOD Procedure
+
+                                                   Model Information          
+
+                                         Data Set                       WORK.A
+                                         Distribution        Negative Binomial
+                                         Link Function                     Log
+                                         Dependent Variable               ypoi
+
+
+                                           Number of Observations Read    100
+                                           Number of Observations Used    100
+
+
+                                         Criteria For Assessing Goodness Of Fit       
+
+                                  Criterion                    DF      Value  Value/DF
+                                  ------------------------  -----  ---------  --------
+                                  Deviance                     97   115.6306    1.1921
+                                  Scaled Deviance              97   115.6306    1.1921
+                                  Pearson Chi-Square           97    99.1076    1.0217
+                                  Scaled Pearson X2            97    99.1076    1.0217
+                                  Log Likelihood                     33.6556          
+                                  Full Log Likelihood              -187.7183          
+                                  AIC (smaller is better)           383.4367          
+                                  AICC (smaller is better)          383.8577          
+                                  BIC (smaller is better)           393.8574          
+
+
+                                  Analysis Of Maximum Likelihood Parameter Estimates                    
+
+                                                   Standard  Wald 95% Confidence        Wald
+               Parameter             DF  Estimate     Error        Limits         Chi-Square  Pr > ChiSq
+               ----------  -----  -----  --------  --------  ---------  --------  ----------  ----------
+               Intercept              1    0.9772    0.0635     0.8528    1.1017      236.96      <.0001
+               x1                     1    0.3107    0.0614     0.1903    0.4311       25.58      <.0001
+               x2                     1    0.2293    0.0591     0.1135    0.3450       15.07      0.0001
+               Dispersion             1    0.0000    0.0000          .         .                        
+
+                 NOTE: The negative binomial dispersion parameter was estimated by maximum likelihood.
+                                                   The Jenner System             10:28 Thursday, December 31, 2026     4
+
+                                                  The GENMOD Procedure
+
+                                                   Model Information               
+
+                                    Data Set                                 WORK.A
+                                    Distribution              Zero Inflated Poisson
+                                    Link Function                               Log
+                                    Dependent Variable                         ypoi
+                                    Zero Model Link Function                  Logit
+
+
+                                           Number of Observations Read    100
+                                           Number of Observations Used    100
+
+
+                                         Criteria For Assessing Goodness Of Fit       
+
+                                  Criterion                    DF      Value  Value/DF
+                                  ------------------------  -----  ---------  --------
+                                  Deviance                          375.1050          
+                                  Scaled Deviance                   375.1050          
+                                  Pearson Chi-Square           95    95.2175    1.0023
+                                  Scaled Pearson X2            95    95.2175    1.0023
+                                  Log Likelihood                     33.8214          
+                                  Full Log Likelihood              -187.5525          
+                                  AIC (smaller is better)           385.1050          
+                                  AICC (smaller is better)          385.7433          
+                                  BIC (smaller is better)           398.1308          
+
+
+                                                  Algorithm converged.
+
+
+                                   Analysis Of Maximum Likelihood Parameter Estimates                   
+
+                                                   Standard  Wald 95% Confidence        Wald
+                Parameter            DF  Estimate     Error        Limits         Chi-Square  Pr > ChiSq
+                ---------  -----  -----  --------  --------  ---------  --------  ----------  ----------
+                Intercept             1    0.9917    0.0683     0.8578    1.1257      210.63      <.0001
+                x1                    1    0.3029    0.0630     0.1794    0.4264       23.11      <.0001
+                x2                    1    0.2351    0.0605     0.1166    0.3537       15.12      0.0001
+                Scale                 0    1.0000    0.0000     1.0000    1.0000                        
+
+                                       NOTE: The scale parameter was held fixed.
+
+
+                           Analysis Of Maximum Likelihood Zero Inflation Parameter Estimates            
+
+                                                   Standard  Wald 95% Confidence        Wald
+                Parameter            DF  Estimate     Error        Limits         Chi-Square  Pr > ChiSq
+                ---------  -----  -----  --------  --------  ---------  --------  ----------  ----------
+                Intercept             1   -4.2074    1.9820    -8.0920   -0.3229        4.51      0.0338
+                x3                    1   -0.4146    1.3102    -2.9824    2.1533        0.10      0.7517
+                                                   The Jenner System             10:28 Thursday, December 31, 2026     5
+
+                                                  The GENMOD Procedure
+
+                                                   Model Information                    
+
+                               Data Set                                           WORK.A
+                               Distribution              Zero Inflated Negative Binomial
+                               Link Function                                         Log
+                               Dependent Variable                                   ypoi
+                               Zero Model Link Function                            Logit
+
+
+                                           Number of Observations Read    100
+                                           Number of Observations Used    100
+
+
+                                         Criteria For Assessing Goodness Of Fit       
+
+                                  Criterion                    DF      Value  Value/DF
+                                  ------------------------  -----  ---------  --------
+                                  Deviance                          375.1050          
+                                  Scaled Deviance                   375.1050          
+                                  Pearson Chi-Square           95    95.2175    1.0023
+                                  Scaled Pearson X2            95    95.2175    1.0023
+                                  Log Likelihood                   -187.5525          
+                                  Full Log Likelihood              -187.5525          
+                                  AIC (smaller is better)           387.1050          
+                                  AICC (smaller is better)          388.0082          
+                                  BIC (smaller is better)           402.7360          
+
+
+                                                  Algorithm converged.
+
+
+                                  Analysis Of Maximum Likelihood Parameter Estimates                    
+
+                                                   Standard  Wald 95% Confidence        Wald
+               Parameter             DF  Estimate     Error        Limits         Chi-Square  Pr > ChiSq
+               ----------  -----  -----  --------  --------  ---------  --------  ----------  ----------
+               Intercept              1    0.9917    0.0683     0.8578    1.1257      210.63      <.0001
+               x1                     1    0.3029    0.0630     0.1794    0.4264       23.11      <.0001
+               x2                     1    0.2351    0.0605     0.1166    0.3537       15.12      0.0001
+               Dispersion             1    0.0000    0.0000          .         .                        
+
+                 NOTE: The negative binomial dispersion parameter was estimated by maximum likelihood.
+
+
+                           Analysis Of Maximum Likelihood Zero Inflation Parameter Estimates            
+
+                                                   Standard  Wald 95% Confidence        Wald
+                Parameter            DF  Estimate     Error        Limits         Chi-Square  Pr > ChiSq
+                ---------  -----  -----  --------  --------  ---------  --------  ----------  ----------
+                Intercept             1   -4.2074    1.9820    -8.0920   -0.3229        4.51      0.0338
+                x3                    1   -0.4146    1.3102    -2.9824    2.1533        0.10      0.7517
+                                                   The Jenner System             10:28 Thursday, December 31, 2026     6
+
+                                                   The FREQ Procedure
+
+                                                                  Cumulative    Cumulative
+                              ypoizim    Frequency     Percent     Frequency      Percent
+                              ------------------------------------------------------------
+                                    0          59       59.00            59        59.00
+                                    1           7        7.00            66        66.00
+                                    2           6        6.00            72        72.00
+                                    3          11       11.00            83        83.00
+                                    4           8        8.00            91        91.00
+                                    5           3        3.00            94        94.00
+                                    6           4        4.00            98        98.00
+                                    7           1        1.00            99        99.00
+                                   10           1        1.00           100       100.00
+                                                   The Jenner System             10:28 Thursday, December 31, 2026     7
+
+                                                  The GENMOD Procedure
+
+                                                   Model Information     
+
+                                              Data Set             WORK.A
+                                              Distribution        Poisson
+                                              Link Function           Log
+                                              Dependent Variable  ypoizim
+
+
+                                           Number of Observations Read    100
+                                           Number of Observations Used    100
+
+
+                                         Criteria For Assessing Goodness Of Fit       
+
+                                  Criterion                    DF      Value  Value/DF
+                                  ------------------------  -----  ---------  --------
+                                  Deviance                     97   250.8183    2.5858
+                                  Scaled Deviance              97   250.8183    2.5858
+                                  Pearson Chi-Square           97   245.3544    2.5294
+                                  Scaled Pearson X2            97   245.3544    2.5294
+                                  Log Likelihood                    -72.6847          
+                                  Full Log Likelihood              -186.2865          
+                                  AIC (smaller is better)           378.5729          
+                                  AICC (smaller is better)          378.8229          
+                                  BIC (smaller is better)           386.3884          
+
+
+                                                  Algorithm converged.
+
+
+                                   Analysis Of Maximum Likelihood Parameter Estimates                   
+
+                                                   Standard  Wald 95% Confidence        Wald
+                Parameter            DF  Estimate     Error        Limits         Chi-Square  Pr > ChiSq
+                ---------  -----  -----  --------  --------  ---------  --------  ----------  ----------
+                Intercept             1    0.1762    0.0979    -0.0157    0.3681        3.24      0.0719
+                x1                    1    0.3403    0.0890     0.1658    0.5148       14.61      0.0001
+                x2                    1    0.4619    0.0890     0.2875    0.6363       26.95      <.0001
+                Scale                 0    1.0000    0.0000     1.0000    1.0000                        
+
+                                       NOTE: The scale parameter was held fixed.
+                                                   The Jenner System             10:28 Thursday, December 31, 2026     8
+
+                                                  The GENMOD Procedure
+
+                                                   Model Information          
+
+                                         Data Set                       WORK.A
+                                         Distribution        Negative Binomial
+                                         Link Function                     Log
+                                         Dependent Variable            ypoizim
+
+
+                                           Number of Observations Read    100
+                                           Number of Observations Used    100
+
+
+                                         Criteria For Assessing Goodness Of Fit       
+
+                                  Criterion                    DF      Value  Value/DF
+                                  ------------------------  -----  ---------  --------
+                                  Deviance                     97    88.0567    0.9078
+                                  Scaled Deviance              97    88.0567    0.9078
+                                  Pearson Chi-Square           97    67.9119    0.7001
+                                  Scaled Pearson X2            97    67.9119    0.7001
+                                  Log Likelihood                    -37.0680          
+                                  Full Log Likelihood              -150.6697          
+                                  AIC (smaller is better)           309.3395          
+                                  AICC (smaller is better)          309.7605          
+                                  BIC (smaller is better)           319.7601          
+
+
+                                                  Algorithm converged.
+
+
+                                  Analysis Of Maximum Likelihood Parameter Estimates                    
+
+                                                   Standard  Wald 95% Confidence        Wald
+               Parameter             DF  Estimate     Error        Limits         Chi-Square  Pr > ChiSq
+               ----------  -----  -----  --------  --------  ---------  --------  ----------  ----------
+               Intercept              1    0.1514    0.1761    -0.1938    0.4967        0.74      0.3900
+               x1                     1    0.4107    0.1813     0.0554    0.7661        5.13      0.0235
+               x2                     1    0.5332    0.1856     0.1695    0.8970        8.25      0.0041
+               Dispersion             1    2.0733    0.5789     1.1994    3.5838                        
+
+                 NOTE: The negative binomial dispersion parameter was estimated by maximum likelihood.
+                                                   The Jenner System             10:28 Thursday, December 31, 2026     9
+
+                                                  The GENMOD Procedure
+
+                                                   Model Information               
+
+                                    Data Set                                 WORK.A
+                                    Distribution              Zero Inflated Poisson
+                                    Link Function                               Log
+                                    Dependent Variable                      ypoizim
+                                    Zero Model Link Function                  Logit
+
+
+                                           Number of Observations Read    100
+                                           Number of Observations Used    100
+
+
+                                         Criteria For Assessing Goodness Of Fit       
+
+                                  Criterion                    DF      Value  Value/DF
+                                  ------------------------  -----  ---------  --------
+                                  Deviance                          233.7765          
+                                  Scaled Deviance                   233.7765          
+                                  Pearson Chi-Square           95    76.4374    0.8046
+                                  Scaled Pearson X2            95    76.4374    0.8046
+                                  Log Likelihood                     -3.2865          
+                                  Full Log Likelihood              -116.8882          
+                                  AIC (smaller is better)           243.7765          
+                                  AICC (smaller is better)          244.4148          
+                                  BIC (smaller is better)           256.8023          
+
+
+                                                  Algorithm converged.
+
+
+                                   Analysis Of Maximum Likelihood Parameter Estimates                   
+
+                                                   Standard  Wald 95% Confidence        Wald
+                Parameter            DF  Estimate     Error        Limits         Chi-Square  Pr > ChiSq
+                ---------  -----  -----  --------  --------  ---------  --------  ----------  ----------
+                Intercept             1    0.9400    0.1151     0.7144    1.1656       66.70      <.0001
+                x1                    1    0.3275    0.0961     0.1391    0.5158       11.61      0.0007
+                x2                    1    0.3564    0.0943     0.1716    0.5411       14.29      0.0002
+                Scale                 0    1.0000    0.0000     1.0000    1.0000                        
+
+                                       NOTE: The scale parameter was held fixed.
+
+
+                           Analysis Of Maximum Likelihood Zero Inflation Parameter Estimates            
+
+                                                   Standard  Wald 95% Confidence        Wald
+                Parameter            DF  Estimate     Error        Limits         Chi-Square  Pr > ChiSq
+                ---------  -----  -----  --------  --------  ---------  --------  ----------  ----------
+                Intercept             1   -0.3545    0.3581    -1.0564    0.3473        0.98      0.3221
+                x3                    1    2.1953    0.4852     1.2444    3.1461       20.47      <.0001
+                                                   The Jenner System             10:28 Thursday, December 31, 2026    10
+
+                                                  The GENMOD Procedure
+
+                                                   Model Information                    
+
+                               Data Set                                           WORK.A
+                               Distribution              Zero Inflated Negative Binomial
+                               Link Function                                         Log
+                               Dependent Variable                                ypoizim
+                               Zero Model Link Function                            Logit
+
+
+                                           Number of Observations Read    100
+                                           Number of Observations Used    100
+
+
+                                         Criteria For Assessing Goodness Of Fit       
+
+                                  Criterion                    DF      Value  Value/DF
+                                  ------------------------  -----  ---------  --------
+                                  Deviance                          233.7765          
+                                  Scaled Deviance                   233.7765          
+                                  Pearson Chi-Square           95    76.4374    0.8046
+                                  Scaled Pearson X2            95    76.4374    0.8046
+                                  Log Likelihood                   -116.8882          
+                                  Full Log Likelihood              -116.8882          
+                                  AIC (smaller is better)           245.7765          
+                                  AICC (smaller is better)          246.6797          
+                                  BIC (smaller is better)           261.4075          
+
+
+                                                  Algorithm converged.
+
+
+                                  Analysis Of Maximum Likelihood Parameter Estimates                    
+
+                                                   Standard  Wald 95% Confidence        Wald
+               Parameter             DF  Estimate     Error        Limits         Chi-Square  Pr > ChiSq
+               ----------  -----  -----  --------  --------  ---------  --------  ----------  ----------
+               Intercept              1    0.9400    0.1151     0.7144    1.1656       66.70      <.0001
+               x1                     1    0.3275    0.0961     0.1391    0.5158       11.61      0.0007
+               x2                     1    0.3564    0.0943     0.1716    0.5411       14.29      0.0002
+               Dispersion             1    0.0000    0.0000          .         .                        
+
+                 NOTE: The negative binomial dispersion parameter was estimated by maximum likelihood.
+
+
+                           Analysis Of Maximum Likelihood Zero Inflation Parameter Estimates            
+
+                                                   Standard  Wald 95% Confidence        Wald
+                Parameter            DF  Estimate     Error        Limits         Chi-Square  Pr > ChiSq
+                ---------  -----  -----  --------  --------  ---------  --------  ----------  ----------
+                Intercept             1   -0.3545    0.3581    -1.0564    0.3473        0.98      0.3221
+                x3                    1    2.1953    0.4852     1.2444    3.1461       20.47      <.0001
+                                                   The Jenner System             10:28 Thursday, December 31, 2026    11
+
+                                                   The FREQ Procedure
+
+                                                                Cumulative    Cumulative
+                               yneg    Frequency     Percent     Frequency      Percent
+                               ---------------------------------------------------------
+                                  0          22       22.00            22        22.00
+                                  1          22       22.00            44        44.00
+                                  2          13       13.00            57        57.00
+                                  3          11       11.00            68        68.00
+                                  4           9        9.00            77        77.00
+                                  5           5        5.00            82        82.00
+                                  6           5        5.00            87        87.00
+                                  7           2        2.00            89        89.00
+                                  8           4        4.00            93        93.00
+                                  9           3        3.00            96        96.00
+                                 11           1        1.00            97        97.00
+                                 12           2        2.00            99        99.00
+                                 15           1        1.00           100       100.00
+                                                   The Jenner System             10:28 Thursday, December 31, 2026    12
+
+                                                  The GENMOD Procedure
+
+                                                   Model Information     
+
+                                              Data Set             WORK.A
+                                              Distribution        Poisson
+                                              Link Function           Log
+                                              Dependent Variable     yneg
+
+
+                                           Number of Observations Read    100
+                                           Number of Observations Used    100
+
+
+                                         Criteria For Assessing Goodness Of Fit       
+
+                                  Criterion                    DF      Value  Value/DF
+                                  ------------------------  -----  ---------  --------
+                                  Deviance                     97   277.8844    2.8648
+                                  Scaled Deviance              97   277.8844    2.8648
+                                  Pearson Chi-Square           97   270.2356    2.7859
+                                  Scaled Pearson X2            97   270.2356    2.7859
+                                  Log Likelihood                     43.9745          
+                                  Full Log Likelihood              -253.4322          
+                                  AIC (smaller is better)           512.8644          
+                                  AICC (smaller is better)          513.1144          
+                                  BIC (smaller is better)           520.6799          
+
+
+                                                  Algorithm converged.
+
+
+                                   Analysis Of Maximum Likelihood Parameter Estimates                   
+
+                                                   Standard  Wald 95% Confidence        Wald
+                Parameter            DF  Estimate     Error        Limits         Chi-Square  Pr > ChiSq
+                ---------  -----  -----  --------  --------  ---------  --------  ----------  ----------
+                Intercept             1    1.0070    0.0626     0.8843    1.1297      258.75      <.0001
+                x1                    1    0.2127    0.0601     0.0950    0.3304       12.54      0.0004
+                x2                    1    0.3188    0.0595     0.2023    0.4353       28.74      <.0001
+                Scale                 0    1.0000    0.0000     1.0000    1.0000                        
+
+                                       NOTE: The scale parameter was held fixed.
+                                                   The Jenner System             10:28 Thursday, December 31, 2026    13
+
+                                                  The GENMOD Procedure
+
+                                                   Model Information          
+
+                                         Data Set                       WORK.A
+                                         Distribution        Negative Binomial
+                                         Link Function                     Log
+                                         Dependent Variable               yneg
+
+
+                                           Number of Observations Read    100
+                                           Number of Observations Used    100
+
+
+                                         Criteria For Assessing Goodness Of Fit       
+
+                                  Criterion                    DF      Value  Value/DF
+                                  ------------------------  -----  ---------  --------
+                                  Deviance                     97   111.3739    1.1482
+                                  Scaled Deviance              97   111.3739    1.1482
+                                  Pearson Chi-Square           97    88.9856    0.9174
+                                  Scaled Pearson X2            97    88.9856    0.9174
+                                  Log Likelihood                     81.0846          
+                                  Full Log Likelihood              -216.3221          
+                                  AIC (smaller is better)           440.6443          
+                                  AICC (smaller is better)          441.0653          
+                                  BIC (smaller is better)           451.0650          
+
+
+                                                  Algorithm converged.
+
+
+                                  Analysis Of Maximum Likelihood Parameter Estimates                    
+
+                                                   Standard  Wald 95% Confidence        Wald
+               Parameter             DF  Estimate     Error        Limits         Chi-Square  Pr > ChiSq
+               ----------  -----  -----  --------  --------  ---------  --------  ----------  ----------
+               Intercept              1    0.9996    0.1033     0.7971    1.2020       93.61      <.0001
+               x1                     1    0.2204    0.1052     0.0141    0.4266        4.38      0.0363
+               x2                     1    0.3540    0.1068     0.1447    0.5634       10.99      0.0009
+               Dispersion             1    0.6658    0.1592     0.4167    1.0638                        
+
+                 NOTE: The negative binomial dispersion parameter was estimated by maximum likelihood.
+                                                   The Jenner System             10:28 Thursday, December 31, 2026    14
+
+                                                  The GENMOD Procedure
+
+                                                   Model Information               
+
+                                    Data Set                                 WORK.A
+                                    Distribution              Zero Inflated Poisson
+                                    Link Function                               Log
+                                    Dependent Variable                         yneg
+                                    Zero Model Link Function                  Logit
+
+
+                                           Number of Observations Read    100
+                                           Number of Observations Used    100
+
+
+                                         Criteria For Assessing Goodness Of Fit       
+
+                                  Criterion                    DF      Value  Value/DF
+                                  ------------------------  -----  ---------  --------
+                                  Deviance                          464.5344          
+                                  Scaled Deviance                   464.5344          
+                                  Pearson Chi-Square           95   162.0031    1.7053
+                                  Scaled Pearson X2            95   162.0031    1.7053
+                                  Log Likelihood                     65.1395          
+                                  Full Log Likelihood              -232.2672          
+                                  AIC (smaller is better)           474.5344          
+                                  AICC (smaller is better)          475.1726          
+                                  BIC (smaller is better)           487.5602          
+
+
+                                                  Algorithm converged.
+
+
+                                   Analysis Of Maximum Likelihood Parameter Estimates                   
+
+                                                   Standard  Wald 95% Confidence        Wald
+                Parameter            DF  Estimate     Error        Limits         Chi-Square  Pr > ChiSq
+                ---------  -----  -----  --------  --------  ---------  --------  ----------  ----------
+                Intercept             1    1.2026    0.0675     1.0702    1.3350      316.99      <.0001
+                x1                    1    0.2046    0.0631     0.0810    0.3282       10.53      0.0012
+                x2                    1    0.3326    0.0616     0.2119    0.4532       29.17      <.0001
+                Scale                 0    1.0000    0.0000     1.0000    1.0000                        
+
+                                       NOTE: The scale parameter was held fixed.
+
+
+                           Analysis Of Maximum Likelihood Zero Inflation Parameter Estimates            
+
+                                                   Standard  Wald 95% Confidence        Wald
+                Parameter            DF  Estimate     Error        Limits         Chi-Square  Pr > ChiSq
+                ---------  -----  -----  --------  --------  ---------  --------  ----------  ----------
+                Intercept             1   -1.4789    0.3023    -2.0714   -0.8865       23.94      <.0001
+                x3                    1   -0.2163    0.2893    -0.7833    0.3507        0.56      0.4547
+                                                   The Jenner System             10:28 Thursday, December 31, 2026    15
+
+                                                  The GENMOD Procedure
+
+                                                   Model Information                    
+
+                               Data Set                                           WORK.A
+                               Distribution              Zero Inflated Negative Binomial
+                               Link Function                                         Log
+                               Dependent Variable                                   yneg
+                               Zero Model Link Function                            Logit
+
+
+                                           Number of Observations Read    100
+                                           Number of Observations Used    100
+
+
+                                         Criteria For Assessing Goodness Of Fit       
+
+                                  Criterion                    DF      Value  Value/DF
+                                  ------------------------  -----  ---------  --------
+                                  Deviance                          431.0113          
+                                  Scaled Deviance                   431.0113          
+                                  Pearson Chi-Square           95    95.1865    1.0020
+                                  Scaled Pearson X2            95    95.1865    1.0020
+                                  Log Likelihood                   -215.5056          
+                                  Full Log Likelihood              -215.5056          
+                                  AIC (smaller is better)           443.0113          
+                                  AICC (smaller is better)          443.9145          
+                                  BIC (smaller is better)           458.6423          
+
+
+                                                  Algorithm converged.
+
+
+                                  Analysis Of Maximum Likelihood Parameter Estimates                    
+
+                                                   Standard  Wald 95% Confidence        Wald
+               Parameter             DF  Estimate     Error        Limits         Chi-Square  Pr > ChiSq
+               ----------  -----  -----  --------  --------  ---------  --------  ----------  ----------
+               Intercept              1    1.0735    0.1206     0.8372    1.3098       79.29      <.0001
+               x1                     1    0.2206    0.1013     0.0220    0.4191        4.74      0.0294
+               x2                     1    0.3733    0.1016     0.1742    0.5725       13.50      0.0002
+               Dispersion             1    0.4852    0.1983     0.2178    1.0809                        
+
+                 NOTE: The negative binomial dispersion parameter was estimated by maximum likelihood.
+
+
+                           Analysis Of Maximum Likelihood Zero Inflation Parameter Estimates            
+
+                                                   Standard  Wald 95% Confidence        Wald
+                Parameter            DF  Estimate     Error        Limits         Chi-Square  Pr > ChiSq
+                ---------  -----  -----  --------  --------  ---------  --------  ----------  ----------
+                Intercept             1   -2.5207    1.1634    -4.8010   -0.2404        4.69      0.0303
+                x3                    1   -0.5414    0.8459    -2.1993    1.1166        0.41      0.5222
+                                                   The Jenner System             10:28 Thursday, December 31, 2026    16
+
+                                                   The FREQ Procedure
+
+                                                                  Cumulative    Cumulative
+                              ynegzim    Frequency     Percent     Frequency      Percent
+                              ------------------------------------------------------------
+                                    0          68       68.00            68        68.00
+                                    1           8        8.00            76        76.00
+                                    2           3        3.00            79        79.00
+                                    3           6        6.00            85        85.00
+                                    4           5        5.00            90        90.00
+                                    5           2        2.00            92        92.00
+                                    6           1        1.00            93        93.00
+                                    7           1        1.00            94        94.00
+                                    8           2        2.00            96        96.00
+                                    9           2        2.00            98        98.00
+                                   11           1        1.00            99        99.00
+                                   12           1        1.00           100       100.00
+                                                   The Jenner System             10:28 Thursday, December 31, 2026    17
+
+                                                  The GENMOD Procedure
+
+                                                   Model Information     
+
+                                              Data Set             WORK.A
+                                              Distribution        Poisson
+                                              Link Function           Log
+                                              Dependent Variable  ynegzim
+
+
+                                           Number of Observations Read    100
+                                           Number of Observations Used    100
+
+
+                                         Criteria For Assessing Goodness Of Fit       
+
+                                  Criterion                    DF      Value  Value/DF
+                                  ------------------------  -----  ---------  --------
+                                  Deviance                     97   325.8165    3.3589
+                                  Scaled Deviance              97   325.8165    3.3589
+                                  Pearson Chi-Square           97   427.2588    4.4047
+                                  Scaled Pearson X2            97   427.2588    4.4047
+                                  Log Likelihood                    -73.7653          
+                                  Full Log Likelihood              -211.4674          
+                                  AIC (smaller is better)           428.9348          
+                                  AICC (smaller is better)          429.1848          
+                                  BIC (smaller is better)           436.7503          
+
+
+                                                  Algorithm converged.
+
+
+                                   Analysis Of Maximum Likelihood Parameter Estimates                   
+
+                                                   Standard  Wald 95% Confidence        Wald
+                Parameter            DF  Estimate     Error        Limits         Chi-Square  Pr > ChiSq
+                ---------  -----  -----  --------  --------  ---------  --------  ----------  ----------
+                Intercept             1    0.0950    0.1027    -0.1063    0.2964        0.86      0.3550
+                x1                    1    0.3099    0.0915     0.1305    0.4893       11.46      0.0007
+                x2                    1    0.5267    0.0930     0.3444    0.7091       32.05      <.0001
+                Scale                 0    1.0000    0.0000     1.0000    1.0000                        
+
+                                       NOTE: The scale parameter was held fixed.
+                                                   The Jenner System             10:28 Thursday, December 31, 2026    18
+
+                                                  The GENMOD Procedure
+
+                                                   Model Information          
+
+                                         Data Set                       WORK.A
+                                         Distribution        Negative Binomial
+                                         Link Function                     Log
+                                         Dependent Variable            ynegzim
+
+
+                                           Number of Observations Read    100
+                                           Number of Observations Used    100
+
+
+                                         Criteria For Assessing Goodness Of Fit       
+
+                                  Criterion                    DF      Value  Value/DF
+                                  ------------------------  -----  ---------  --------
+                                  Deviance                     97    69.5869    0.7174
+                                  Scaled Deviance              97    69.5869    0.7174
+                                  Pearson Chi-Square           97    71.0017    0.7320
+                                  Scaled Pearson X2            97    71.0017    0.7320
+                                  Log Likelihood                      4.6868          
+                                  Full Log Likelihood              -133.0152          
+                                  AIC (smaller is better)           274.0304          
+                                  AICC (smaller is better)          274.4515          
+                                  BIC (smaller is better)           284.4511          
+
+
+                                                  Algorithm converged.
+
+
+                                  Analysis Of Maximum Likelihood Parameter Estimates                    
+
+                                                   Standard  Wald 95% Confidence        Wald
+               Parameter             DF  Estimate     Error        Limits         Chi-Square  Pr > ChiSq
+               ----------  -----  -----  --------  --------  ---------  --------  ----------  ----------
+               Intercept              1   -0.0104    0.2329    -0.4670    0.4461        0.00      0.9643
+               x1                     1    0.5357    0.2597     0.0267    1.0448        4.25      0.0391
+               x2                     1    0.7798    0.2742     0.2422    1.3173        8.08      0.0045
+               Dispersion             1    4.0248    1.0575     2.4049    6.7359                        
+
+                 NOTE: The negative binomial dispersion parameter was estimated by maximum likelihood.
+                                                   The Jenner System             10:28 Thursday, December 31, 2026    19
+
+                                                  The GENMOD Procedure
+
+                                                   Model Information               
+
+                                    Data Set                                 WORK.A
+                                    Distribution              Zero Inflated Poisson
+                                    Link Function                               Log
+                                    Dependent Variable                      ynegzim
+                                    Zero Model Link Function                  Logit
+
+
+                                           Number of Observations Read    100
+                                           Number of Observations Used    100
+
+
+                                         Criteria For Assessing Goodness Of Fit       
+
+                                  Criterion                    DF      Value  Value/DF
+                                  ------------------------  -----  ---------  --------
+                                  Deviance                          247.4709          
+                                  Scaled Deviance                   247.4709          
+                                  Pearson Chi-Square           95    87.8843    0.9251
+                                  Scaled Pearson X2            95    87.8843    0.9251
+                                  Log Likelihood                     13.9666          
+                                  Full Log Likelihood              -123.7354          
+                                  AIC (smaller is better)           257.4709          
+                                  AICC (smaller is better)          258.1092          
+                                  BIC (smaller is better)           270.4967          
+
+
+                                                  Algorithm converged.
+
+
+                                   Analysis Of Maximum Likelihood Parameter Estimates                   
+
+                                                   Standard  Wald 95% Confidence        Wald
+                Parameter            DF  Estimate     Error        Limits         Chi-Square  Pr > ChiSq
+                ---------  -----  -----  --------  --------  ---------  --------  ----------  ----------
+                Intercept             1    1.1654    0.1256     0.9192    1.4116       86.07      <.0001
+                x1                    1    0.3091    0.1094     0.0947    0.5236        7.98      0.0047
+                x2                    1    0.3102    0.1045     0.1054    0.5149        8.81      0.0030
+                Scale                 0    1.0000    0.0000     1.0000    1.0000                        
+
+                                       NOTE: The scale parameter was held fixed.
+
+
+                           Analysis Of Maximum Likelihood Zero Inflation Parameter Estimates            
+
+                                                   Standard  Wald 95% Confidence        Wald
+                Parameter            DF  Estimate     Error        Limits         Chi-Square  Pr > ChiSq
+                ---------  -----  -----  --------  --------  ---------  --------  ----------  ----------
+                Intercept             1    0.4771    0.2835    -0.0786    1.0328        2.83      0.0924
+                x3                    1    1.6190    0.3833     0.8677    2.3702       17.84      <.0001
+                                                   The Jenner System             10:28 Thursday, December 31, 2026    20
+
+                                                  The GENMOD Procedure
+
+                                                   Model Information                    
+
+                               Data Set                                           WORK.A
+                               Distribution              Zero Inflated Negative Binomial
+                               Link Function                                         Log
+                               Dependent Variable                                ynegzim
+                               Zero Model Link Function                            Logit
+
+
+                                           Number of Observations Read    100
+                                           Number of Observations Used    100
+
+
+                                         Criteria For Assessing Goodness Of Fit       
+
+                                  Criterion                    DF      Value  Value/DF
+                                  ------------------------  -----  ---------  --------
+                                  Deviance                          229.8308          
+                                  Scaled Deviance                   229.8308          
+                                  Pearson Chi-Square           95    57.4894    0.6052
+                                  Scaled Pearson X2            95    57.4894    0.6052
+                                  Log Likelihood                   -114.9154          
+                                  Full Log Likelihood              -114.9154          
+                                  AIC (smaller is better)           241.8308          
+                                  AICC (smaller is better)          242.7341          
+                                  BIC (smaller is better)           257.4618          
+
+
+                                                  Algorithm converged.
+
+
+                                  Analysis Of Maximum Likelihood Parameter Estimates                    
+
+                                                   Standard  Wald 95% Confidence        Wald
+               Parameter             DF  Estimate     Error        Limits         Chi-Square  Pr > ChiSq
+               ----------  -----  -----  --------  --------  ---------  --------  ----------  ----------
+               Intercept              1    0.8007    0.2572     0.2966    1.3048        9.69      0.0019
+               x1                     1    0.5694    0.2107     0.1563    0.9825        7.30      0.0069
+               x2                     1    0.5961    0.2198     0.1653    1.0269        7.36      0.0067
+               Dispersion             1    0.7112    0.4634     0.1984    2.5503                        
+
+                 NOTE: The negative binomial dispersion parameter was estimated by maximum likelihood.
+
+
+                           Analysis Of Maximum Likelihood Zero Inflation Parameter Estimates            
+
+                                                   Standard  Wald 95% Confidence        Wald
+                Parameter            DF  Estimate     Error        Limits         Chi-Square  Pr > ChiSq
+                ---------  -----  -----  --------  --------  ---------  --------  ----------  ----------
+                Intercept             1   -0.3085    0.7556    -1.7895    1.1725        0.17      0.6831
+                x3                    1    2.2094    0.8794     0.4858    3.9330        6.31      0.0120

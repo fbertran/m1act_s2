@@ -1,0 +1,7 @@
+{
+  "bundle": "t003_bignones",
+  "source_file": "bignones.sas",
+  "source_blob_sha": "11e9b77d09cee53006104fccb367b4e2a99d2fa3",
+  "source_commit": "bdc4c6c9a148fda3e2d133eafc0884eef442bdce",
+  "notes": "PROC REG with HCCMETHOD=3 and normality test of residuals. PROC IMPORT of bignones.csv replaced by an equivalent inline datalines step (70 rows); analysis unchanged."
+}

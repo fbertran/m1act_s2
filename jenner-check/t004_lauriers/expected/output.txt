@@ -1,0 +1,142 @@
+                                                   The Jenner System             10:28 Thursday, December 31, 2026     1
+
+                                                 The CONTENTS Procedure
+
+                          Data Set Name        WORK.LAURIERS          Observations          72
+                          Member Type          DATA                   Variables             4
+                          Engine               PARQUET                Indexes               0
+                          Created              12/31/2026 10:28:18    Observation Length    48
+                          Last Modified        12/31/2026 10:28:18    Deleted Observations  0
+                          Protection                                  Compressed            NO
+                          Data Set Type                               Sorted                NO
+                          Label
+                          Encoding             utf-8  Unicode (UTF-8)
+
+
+                                            Engine/Host Dependent Information
+
+Data Set Page Size  8192
+Max Obs per Page    169
+Filename            /tmp/work/r_d68fa8c77ceb43cbb4e63539ce6a5df9/work/bb4a095a-90aa-4247-8ad0-14d7079512be/lauriers.parq
+                    uet
+Release Created     1.5.150
+Host Created        LINUX
+Inode Number        12023288
+Access Permission   rw-r--r--
+File Size (bytes)   3233
+
+
+                                      Alphabetic List of Variables and Attributes
+
+                                              #    Variable    Type    Len
+
+                                              4    espece      Char     20
+                                              2    masse       Num       8
+                                              1    rowid       Num       8
+                                              3    taille      Num       8
+
+                                                   The Jenner System             10:28 Thursday, December 31, 2026     2
+
+                                                   The REG Procedure
+                                                     Model: MODEL1                                                      
+                                               Dependent Variable: taille                                               
+
+                                         Number of Observations Read        72
+                                         Number of Observations Used        72
+
+                                                 Analysis of Variance                        
+
+                                                      Sum of      Mean
+                          Source                 DF    Squares     Square   F Value    Pr > F
+                          ---------------  --------  ---------  ---------  --------  --------
+                          Model                   1  211.57286  211.57286    168.76    <.0001
+                          Error                  70   87.76033    1.25372                    
+                          Corrected Total        71  299.33319                               
+
+                               Root MSE             1.11970    R-Square            0.7068
+                               Dependent Mean      13.91528    Adj R-Sq            0.7026
+                               Coeff Var            8.04652
+
+                                                  Parameter Estimates                     
+
+                                                   Parameter  Standard                    
+                              Variable         DF   Estimate     Error   t Value  Pr > |t|
+                              ---------  --------  ---------  --------  --------  --------
+                              Intercept         1    6.41352   0.59236     10.83    <.0001
+                              masse             1    1.70011   0.13087     12.99    <.0001
+
+                                                   The Jenner System             10:28 Thursday, December 31, 2026     3
+
+                                                The UNIVARIATE Procedure
+                                               Variable:  RES  (Residual)
+
+                                                        Moments
+
+                            N                          72    Sum Weights                 72
+                            Mean               1.4704E-14    Sum Observations    1.0587E-12
+                            Std Deviation       1.1117828    Variance              1.236061
+                            Skewness           -0.0266918    Kurtosis            -1.0809473
+                            Uncorrected SS      87.760331    Corrected SS         87.760331
+                            Coeff Variation    7.56094E15    Std Error Mean      0.13102486
+
+
+                                               Basic Statistical Measures
+ 
+                                     Location                    Variability
+
+                                 Mean      0.00000     Std Deviation            1.11178
+                                 Median    0.13095     Variance                 1.23606
+                                 Mode     -0.79391     Range                    4.43991
+                                                       Interquartile Range      1.80992
+
+                         Note: The mode displayed is the smallest of 2 modes with a count of 2.
+
+
+                                               Tests for Location: Mu0=0
+ 
+                                    Test           -Statistic-    -----p Value------
+
+                                    Student's t    t  1.12E-13    Pr > |t|    1.0000
+                                    Sign           M         1    Pr >= |M|   0.9063
+                                    Signed Rank    S        13    Pr >= |S|   0.9425
+
+
+                                                  Tests for Normality
+ 
+                              Test                  --Statistic---    -----p Value------
+
+                              Shapiro-Wilk          W     0.965314    Pr < W       0.0444
+                              Kolmogorov-Smirnov    D     0.098365    Pr > D       0.0839
+                              Cramer-von Mises      W-Sq  0.143045    Pr > W-Sq    0.0295
+                              Anderson-Darling      A-Sq  0.845858    Pr > A-Sq    0.0287
+
+
+                                                Quantiles (Definition 5)
+ 
+                                                Level           Quantile
+
+                                                100% Max        2.305974
+                                                99%             2.305974
+                                                95%             1.735962
+                                                90%             1.376100
+                                                75% Q3          0.945882
+                                                50% Median      0.130945
+                                                25% Q1         -0.864038
+                                                10%            -1.493798
+                                                5%             -1.624129
+                                                1%             -2.133935
+                                                0% Min         -2.133935
+
+
+                                                  Extreme Observations
+ 
+                                       ------Lowest-----        -----Highest-----
+ 
+                                          Value      Obs           Value      Obs
+
+                                       -2.13393       19         1.63596       51
+                                       -2.02413       59         1.73596       26
+                                       -1.73382       65         1.77599       35
+                                       -1.62413       39         1.78602        3
+                                       -1.60406       40         2.30597       24
+

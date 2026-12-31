@@ -1,0 +1,19 @@
+{
+  "_captured_at": "2026-12-31T10:40:00Z",
+  "_captured_run_id": "r_dfe75ae68f1d4150b4461affe6f3ea2b",
+  "status": "ok",
+  "exit_code": 1,
+  "log_contains": [
+    "NOTE: The data set WORK.TCANCER has 90 observations and 7 variables.",
+    "NOTE: The data set WORK.FITTED has 90 observations and 8 variables.",
+    "NOTE: The data set WORK.SPECIES has 30 observations and 8 variables.",
+    "NOTE: There were 30 observations read from the data set WORK.SPECIES."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": []
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "_captured_at": "2026-12-31T10:40:00Z",
+  "_captured_run_id": "r_6731b10e871d438aa69a3e2971fee571",
+  "status": "ok",
+  "exit_code": 1,
+  "log_contains": [
+    "NOTE: There were 100 observations read from the data set WORK.A.",
+    "NOTE: The data set WORK.OBS has 9 observations and 3 variables.",
+    "NOTE: The data set WORK.POISSON has 100 observations and 15 variables."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": []
+  }
+}
